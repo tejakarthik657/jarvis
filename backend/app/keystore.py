@@ -52,8 +52,8 @@ PROVIDERS = [   # what the Keys card offers in its dropdown, besides "Add your o
         "fast": ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]}},
     {"id": "openrouter", "label": "OpenRouter (any model + FREE Vision options)", "fields": [], "preset": {
         "label": "OpenRouter", "base_url": "https://openrouter.ai/api/v1", "get": "https://openrouter.ai/settings/keys",
-        "smart": ["google/gemma-3-27b-it:free", "qwen/qwen2.5-vl-32b-instruct:free", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5", "deepseek/deepseek-v4.1-flash"],
-        "fast": ["google/gemma-3-27b-it:free", "anthropic/claude-haiku-5.5", "openai/gpt-6-luna", "deepseek/deepseek-v4.1-flash"]}},
+        "smart": ["nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"],
+        "fast": ["nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]}},
     {"id": "openai", "label": "OpenAI (language model)", "fields": ["OPENAI_API_KEY", "OPENAI_SMART_MODEL", "OPENAI_FAST_MODEL"]},
     {"id": "sarvam", "label": "Sarvam (speech: Telugu, Hindi, English)", "fields": ["SARVAM_API_KEY"]},
     {"id": "tavily", "label": "Tavily (web and news search)", "fields": ["TAVILY_API_KEY"]},

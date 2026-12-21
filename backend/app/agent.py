@@ -372,10 +372,27 @@ _VISION_HINTS = ("gemini", "gemma-3", "gpt-4o", "gpt-5", "gpt-6", "claude", "vis
 def _is_vision_model(p) -> bool:
     if p is None:
         return False
+    if settings.vision_api_key and settings.vision_base_url:
+        return True
     if settings.vision_enabled:
         return True
     model = (getattr(p, "_smart", "") or "").lower()
     return any(h in model for h in _VISION_HINTS)
+
+
+_vision_provider = None
+
+
+def _get_vision_provider():
+    """Dedicated OpenAI-compatible vision client (e.g. OpenRouter free VL model) paired alongside fast Groq text LLM."""
+    global _vision_provider
+    if settings.vision_api_key and settings.vision_base_url and settings.vision_model:
+        if _vision_provider is None:
+            from .llm.openai_compat import OpenAICompatible
+            _vision_provider = OpenAICompatible("compat", settings.vision_api_key, settings.vision_model,
+                                                settings.vision_model, settings.vision_base_url)
+        return _vision_provider
+    return None
 
 
 def _screen_jpeg_b64(max_width: int = 1280, quality: int = 68) -> str | None:
@@ -476,11 +493,23 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
         messages.append({"role": "user", "content": "SCREEN RIGHT NOW (just captured for you):\n" + snap[:snap_limit]})
         messages[0]["content"] += PC_FAST
         send = lambda m, t: _chat(p, m, t, spoken=True)          # the quick model: ~1 s a round instead of 2-4 s
-    # Skydive-style live vision: attach a compact desktop screenshot when a vision-capable model (e.g. Gemini) is active
-    if chat is None and device == "desktop" and chosen != "phone" and _is_vision_model(p) and (_VISUAL_TASK.search(text) or _ON_SCREEN.search(text)):
+    # Skydive-style live vision: attach a compact desktop screenshot when a vision-capable model (OpenRouter free VL / Gemini) is active.
+    # If a dedicated VISION_* provider is configured, route visual tasks to it while falling back cleanly to Groq on transient 429/503!
+    if chat is None and device == "desktop" and chosen != "phone" and _is_vision_model(p) and (_VISUAL_TASK.search(text) or (_ON_SCREEN.search(text) and not settings.vision_api_key)):
         b64 = await asyncio.to_thread(_screen_jpeg_b64)
         if b64:
             log.info("  VISION: attached desktop screenshot (%d KB b64)", len(b64) // 1024)
+            vp = _get_vision_provider() if _VISUAL_TASK.search(text) else None
+            if vp is not None:
+                text_fallback_send = send
+                async def _vision_send(msgs, tls):
+                    try:
+                        return await _chat(vp, msgs, tls, spoken=False)
+                    except Exception as ve:
+                        log.warning("  VISION provider %s failed (%s), falling back to primary LLM", vp._smart, str(ve)[:120])
+                        stripped = [m for m in msgs if not isinstance(m.get("content"), list)]
+                        return await text_fallback_send(stripped, tls)
+                send = _vision_send
             messages.append({"role": "user", "content": [
                 {"type": "text", "text": "Visual screenshot of the user's screen right now (use alongside UI labels to judge layout, colors, buttons, and visual state)."},
                 {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},

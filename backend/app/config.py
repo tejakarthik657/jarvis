@@ -68,6 +68,9 @@ class Settings:
     compat_smart_model = _env("COMPAT_SMART_MODEL")
     compat_fast_model = _env("COMPAT_FAST_MODEL")
     vision_enabled = _bool("VISION_ENABLED", False)
+    vision_base_url = _env("VISION_BASE_URL")
+    vision_api_key = _env("VISION_API_KEY")
+    vision_model = _env("VISION_MODEL", "nvidia/nemotron-3.5-super-vl:free")
 
     # ---- Voice ------------------------------------------------------------
     voice_provider = _env("VOICE_PROVIDER", "sarvam").lower()

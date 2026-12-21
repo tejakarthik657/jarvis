@@ -18,6 +18,19 @@ BASE = f"http://127.0.0.1:{PORT}"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
+def _read_token() -> str:
+    tok = os.getenv("APP_TOKEN", "").strip()
+    if tok:
+        return tok
+    env_file = ROOT / ".env"
+    if env_file.is_file():
+        for raw in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if line.startswith("APP_TOKEN="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
 def healthy() -> bool:
     try:
         with urllib.request.urlopen(f"{BASE}/health", timeout=2) as r:
@@ -36,8 +49,10 @@ def start_backend() -> None:
 
 
 def show_bar() -> None:
+    tok = _read_token()
+    headers = {"content-type": "application/json", **({"X-Equal-Token": tok} if tok else {})}
     req = urllib.request.Request(f"{BASE}/api/v1/line", data=json.dumps({"visible": True}).encode(), method="PUT",
-                                 headers={"content-type": "application/json"})
+                                 headers=headers)
     try:
         urllib.request.urlopen(req, timeout=10).read()
     except Exception:

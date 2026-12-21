@@ -21,8 +21,24 @@ from urllib.parse import urlsplit
 
 import webview
 
+DESKTOP_DIR = pathlib.Path(__file__).resolve().parent
+
+
+def _read_env_token() -> str:
+    env_tok = os.getenv("APP_TOKEN", "").strip()
+    if env_tok:
+        return env_tok
+    env_file = DESKTOP_DIR.parent / ".env"
+    if env_file.is_file():
+        for raw in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if line.startswith("APP_TOKEN="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
 BACKEND = os.getenv("LINE_URL", f"http://127.0.0.1:{os.getenv('PORT', '8080')}").rstrip("/")
-TOKEN = os.getenv("APP_TOKEN", "")
+TOKEN = _read_env_token()
 HEADERS = {"X-Equal-Token": TOKEN} if TOKEN else {}
 W, PILL_H = 472, 48
 H_COLLAPSED, H_MAX = PILL_H, 470

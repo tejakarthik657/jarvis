@@ -850,16 +850,11 @@ function looksLikeAction(text) {
 }
 function addressed(text) {
   if (HEAD) return true;                                         // the user held the head to talk: everything is meant for Line
-  // While a video Line started is playing, its own speech reaches the mic (18 Dec: "Who reports and when?" from the
-  // video was taken as a question). Then only actions count (see below), until a pause, stop or mute.
-  if (mediaPlaying && Date.now() - mediaSince > 600000) mediaPlaying = false;    // a video paused by hand: stop guarding after 10 min
-  if (wakeReason(text) || wakeTail(text)) return true;           // "Hey Line" at the start or in the middle of what you said
-  // In a flow (after one "Hey Line", or after you unmute by hand) a sentence that STARTS like a command needs no
-  // "Hey Line". Talk that merely contains a command word somewhere ("in a minute you will see why...") is ignored:
-  // it was being acted on while the user talked to the camera (18 Dec).
+  // While media (YouTube, Spotify, etc.) is playing, NEVER treat background speaker audio as commands — require "Hey Jarvis"!
+  if (mediaPlaying && Date.now() - mediaSince > 600000) mediaPlaying = false;
+  if (mediaPlaying) return Boolean(wakeReason(text) || wakeTail(text));
   const flowing = inFlow || Date.now() - lastExchange < 60000;
-  if (mediaPlaying) return flowing && looksLikeAction(text);     // a video plays: actions only, never its questions
-  // Conversation mode (user, 18 Dec): after one "Hey Line" or a hand unmute, everything said goes to Line until mute.
+  // Conversation mode: after "Hey Jarvis" (when no media is playing), follow-ups go straight through until sleep/mute.
   if (inFlow && (text || "").trim().split(/\s+/).length >= 2) return true;
   return flowing && (looksLikeCommand(text) || REQUEST_WORDS.test(text || ""));
 }
@@ -1051,10 +1046,20 @@ function showError(message) {                             // one short line and 
   box.hidden = false; sizeBar();
   setTimeout(() => { if (!asking && !box.hidden && box.contains(again)) { box.hidden = true; sizeBar(); } }, 9000);
 }
-function noteMedia(task, asked) {                      // Line just started a video or song: see addressed()
+function noteMedia(task, asked) {                      // Jarvis opened media (YouTube, Spotify, etc.): stop listening to speaker bleed!
   const spoken = task?.result?.spoken || "";
-  const played = /\bPlaying\b/.test(spoken) || /\b(?:play|watch)\b[^.]*\b(?:video|song|music|episode|trailer)\b/i.test(asked || "");
-  if (played && task?.status === "COMPLETED") { mediaPlaying = true; mediaSince = Date.now(); tr("media.on", {}); }
+  const combined = `${asked || ""} ${spoken}`;
+  const played = /\b(?:playing|opened youtube|opened spotify|opened netflix|opening youtube|opening spotify)\b/i.test(spoken)
+    || /\b(?:youtube|spotify|netflix|video|song|music|podcast|trailer|episode|reel|watch)\b/i.test(combined);
+  if (played && task?.status === "COMPLETED") {
+    mediaPlaying = true; mediaSince = Date.now();
+    inFlow = false;                                      // never accept arbitrary speaker dialogue as follow-ups!
+    tr("media.on", { localWake });
+    if (localWake) {
+      // Hand mic straight back to offline 'Hey Jarvis' wake word after TTS reply finishes (zero Sarvam burn on video audio!)
+      setTimeout(() => { if (mediaPlaying && !busy && !playback) enterStandby("Media playing · “Hey Jarvis”"); }, 1800);
+    }
+  }
 }
 async function showResult(result) {
   lastExchange = Date.now();

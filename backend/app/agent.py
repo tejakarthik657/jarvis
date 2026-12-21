@@ -354,6 +354,34 @@ NEWEST_ONLY = ("\nNEVER RE-OPEN WHAT IS OPEN: if Google Maps, YouTube or another
 _ON_SCREEN = re.compile(r"\b(?:scroll|click|tap|type|press|select|open the (?:first|second|third|last|top)|first (?:video|result|link)|"
                         r"this (?:page|video|tab|window)|that (?:video|one)|on (?:my|the) screen|maximi[sz]e|minimi[sz]e|close (?:this|the) tab|"
                         r"play (?:the|this|that) (?:first|second|video)|in (?:the )?(?:calculator|notepad|window))\b", re.I)
+_VISUAL_TASK = re.compile(r"\b(?:canva|design|poster|figma|paint|draw|sketch|layout|color|screenshot|look at (?:my|the) screen|"
+                          r"what(?:'s| is) on (?:my|the) screen|see (?:my|the) screen|describe (?:my|the) screen)\b", re.I)
+_VISION_HINTS = ("gemini", "gpt-4o", "gpt-5", "gpt-6", "claude", "vision", "llava", "qwen-vl", "qwen2.5-vl", "pixtral")
+
+
+def _is_vision_model(p) -> bool:
+    if p is None:
+        return False
+    if settings.vision_enabled:
+        return True
+    model = (getattr(p, "_smart", "") or "").lower()
+    return any(h in model for h in _VISION_HINTS)
+
+
+def _screen_jpeg_b64(max_width: int = 1280, quality: int = 68) -> str | None:
+    """Capture the current desktop as a compact JPEG (Skydive visual perception). Returns None if unavailable."""
+    try:
+        import base64, io
+        from PIL import ImageGrab
+        img = ImageGrab.grab().convert("RGB")
+        if img.width > max_width:
+            ratio = max_width / float(img.width)
+            img = img.resize((max_width, max(1, int(img.height * ratio))))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality, optimize=True)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return None
 PC_FAST = ("\nPC CONTROL, FAST: the user's screen is in the message above, captured a moment ago. Act at once with pc_click / "
            "pc_scroll / pc_type / pc_shortcut using the element labels or coordinates it lists. Do NOT call pc_snapshot or "
            "pc_screenshot first. Look again only after an action that changed the screen, and only if you must find something "
@@ -390,7 +418,8 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
         specs = {name: spec for name, spec in specs.items() if name not in devices.PC_TOOLS and not mcp_hub.is_pc_tool(name)}
     is_compat = bool(p is not None and p.name == "compat")
     if is_compat:                                      # smart per-request tool subset keeps ALL 21 pc_* + core tools well under Groq's 8k TPM cap
-        specs = _select_tools_for_request(text, specs)
+        if "groq.com" in (settings.compat_base_url or "").lower():
+            specs = _select_tools_for_request(text, specs)
         if not settings.groww_api_key:
             specs = {name: spec for name, spec in specs.items() if not name.startswith("groww_")}
     tools = openai_tools(specs, compact=is_compat)
@@ -431,6 +460,15 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
         messages.append({"role": "user", "content": "SCREEN RIGHT NOW (just captured for you):\n" + snap[:snap_limit]})
         messages[0]["content"] += PC_FAST
         send = lambda m, t: _chat(p, m, t, spoken=True)          # the quick model: ~1 s a round instead of 2-4 s
+    # Skydive-style live vision: attach a compact desktop screenshot when a vision-capable model (e.g. Gemini) is active
+    if chat is None and device == "desktop" and chosen != "phone" and _is_vision_model(p) and (_VISUAL_TASK.search(text) or _ON_SCREEN.search(text)):
+        b64 = await asyncio.to_thread(_screen_jpeg_b64)
+        if b64:
+            log.info("  VISION: attached desktop screenshot (%d KB b64)", len(b64) // 1024)
+            messages.append({"role": "user", "content": [
+                {"type": "text", "text": "Visual screenshot of the user's screen right now (use alongside UI labels to judge layout, colors, buttons, and visual state)."},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+            ]})
     used: list[dict] = []
     seen: dict[str, int] = {}
     corrections, halted, t_start = 0, "", time.perf_counter()

@@ -5,36 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis bar</title>
 <style>
-:root { color-scheme: light; font: 14px "Segoe UI", sans-serif; color: #0a0a0a; }
+:root { color-scheme: dark; font: 14px "Segoe UI", system-ui, sans-serif; color: #f5f6fa; }
 [hidden] { display: none !important; }
-html, body { margin: 0; overflow: hidden; background: #fff; }
-#pill, #keyboardForm { box-sizing: border-box; display: flex; align-items: center; gap: 8px; margin: 0; background: #fff; border: 1px solid #e0e0e4; }
-#pill { height: 46px; padding: 0 7px 0 12px; border-radius: 12px; cursor: grab; user-select: none; }
+html, body { margin: 0; overflow: hidden; background: transparent; }
+#pill, #keyboardForm { box-sizing: border-box; display: flex; align-items: center; gap: 8px; margin: 0; background: #111216; border: 1px solid rgba(255,255,255,.14); color: #f5f6fa; }
+#pill { height: 48px; padding: 0 8px 0 12px; border-radius: 16px; cursor: grab; user-select: none; box-shadow: 0 8px 28px rgba(0,0,0,.35); }
 #pill:active { cursor: grabbing; }
-#thread { width: 78px; height: 28px; flex: none; }
-#target { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 9px; border: 1px solid #e0e0e4; border-radius: 15px; background: #fff; font-size: 12px; font-weight: 600; color: #111; cursor: pointer; }
-#target:hover { background: #f4f4f6; }
-#target .tdot { width: 7px; height: 7px; border-radius: 50%; background: #b9b9bf; }
-#target[data-up="true"] .tdot { background: #1f9d55; }
-#status { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#thread { width: 78px; height: 28px; flex: none; filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+#target { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 9px; border: 1px solid rgba(255,255,255,.16); border-radius: 15px; background: rgba(255,255,255,.07); font-size: 12px; font-weight: 600; color: #f5f6fa; cursor: pointer; }
+#target:hover { background: rgba(255,255,255,.14); }
+#target .tdot { width: 7px; height: 7px; border-radius: 50%; background: #6b7080; }
+#target[data-up="true"] .tdot { background: #34d399; box-shadow: 0 0 6px #34d399aa; }
+#status { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #e4e7f0; }
 button { font: inherit; color: inherit; cursor: pointer; }
-.icon { width: 32px; height: 32px; flex: none; border: 1px solid #e0e0e4; background: #fff; border-radius: 50%; display: grid; place-items: center; }
-.icon svg { width: 16px; height: 16px; }
-#hideLine { border-color: transparent; font-size: 22px; line-height: 1; }
-#hideLine:hover { background: #f0f0f3; }
-.icon[aria-pressed="true"], .icon[aria-expanded="true"] { color: #fff; background: #111; border-color: #111; }
-#keyboardForm { height: 46px; margin-top: 8px; border-radius: 12px; padding: 0 7px 0 14px; }
-#ask { box-sizing: border-box; height: 46px; margin-top: 8px; border-radius: 12px; padding: 0 6px 0 16px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid #0a0a0a; }
+.icon { width: 32px; height: 32px; flex: none; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #f5f6fa; border-radius: 50%; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+.icon:hover { background: rgba(255,255,255,.16); }
+.icon svg { width: 15px; height: 15px; }
+#stopBtn { border-color: rgba(248,113,113,.45); color: #fca5a5; }
+#stopBtn:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+#hideLine { border-color: transparent; background: transparent; font-size: 20px; line-height: 1; color: #a1a6b5; }
+#hideLine:hover { background: rgba(255,255,255,.12); color: #fff; }
+.icon[aria-pressed="true"], .icon[aria-expanded="true"] { color: #111216; background: #f5f6fa; border-color: #f5f6fa; }
+#keyboardForm { height: 46px; margin-top: 8px; border-radius: 16px; padding: 0 8px 0 14px; }
+#ask { box-sizing: border-box; height: 46px; margin-top: 8px; border-radius: 16px; padding: 0 6px 0 16px; display: flex; align-items: center; gap: 8px; background: #15171e; color: #f5f6fa; border: 1.5px solid #818cf8; }
 #askText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#askInput { border: 0; outline: 0; background: transparent; font: inherit; flex: 1; min-width: 0; }
-#ask button { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #e0e0e4; background: #fff; font-size: 13px; flex: none; }
+#askInput { border: 0; outline: 0; background: transparent; color: #f5f6fa; font: inherit; flex: 1; min-width: 0; }
+#ask button { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #f5f6fa; font-size: 13px; flex: none; }
 #ask .askmark { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-#ask button.yes { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
-#message { border: 0; outline: 0; background: transparent; color: inherit; font: inherit; flex: 1; min-width: 0; }
-#answer { box-sizing: border-box; position: relative; margin-top: 8px; padding: 10px 34px 10px 14px; border: 1px solid #dedee4; border-radius: 12px; background: #fff; max-height: 220px; overflow: auto; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-#answer .close { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: #8a8a92; font-size: 16px; line-height: 1; cursor: pointer; }
-#answer .close:hover { background: #f0f0f3; color: #111; }
-#work { box-sizing: border-box; margin-top: 8px; padding: 4px 12px; border: 1px solid #dedee4; border-radius: 12px; background: #fff; max-height: 156px; overflow: auto; }
+#ask button.yes { background: #f5f6fa; color: #111216; border-color: #f5f6fa; }
+#message { border: 0; outline: 0; background: transparent; color: #f5f6fa; font: inherit; flex: 1; min-width: 0; }
+#message::placeholder { color: #8c91a1; }
+#answer { box-sizing: border-box; position: relative; margin-top: 8px; padding: 11px 34px 11px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: #111216; color: #f2f4f8; max-height: 220px; overflow: auto; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+#answer .close { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: #8a8f9e; font-size: 16px; line-height: 1; cursor: pointer; }
+#answer .close:hover { background: rgba(255,255,255,.14); color: #fff; }
+#work { box-sizing: border-box; margin-top: 8px; padding: 6px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: #111216; color: #f2f4f8; max-height: 156px; overflow: auto; }
 /* live steps: a logo (monochrome mark) and a light in that service's own color, blinking while the step runs */
 #stepMark { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .light { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--brand, #111); display: inline-block; }
@@ -52,10 +56,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .logo.tiny { width: 13px; height: 13px; border-radius: 3px; margin-left: 5px; vertical-align: -2px; }
 .handoff { display: block; width: 100%; margin: 6px 0; padding: 9px 12px; border-radius: 10px; background: #0a0a0a; color: #fff; border: 0; font-size: 13px; cursor: pointer; }
 .step { display: flex; align-items: center; gap: 9px; padding: 7px 0; font-size: 13px; }
-.step + .step { border-top: 1px solid #f0f0f3; }
-.step.failed .step-label { color: #8a8a92; }
-.step-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.step em { font-style: normal; color: #8a8a92; font-size: 12px; font-variant-numeric: tabular-nums; }
+.step + .step { border-top: 1px solid rgba(255,255,255,.08); }
+.step.failed .step-label { color: #8c91a1; }
+.step-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f2f4f8; }
+.step em { font-style: normal; color: #8c91a1; font-size: 12px; font-variant-numeric: tabular-nums; }
 #work.drop { animation: workdown .32s cubic-bezier(.2,.8,.2,1) both; }
 #work.fold { animation: workup .34s cubic-bezier(.4,0,.6,1) both; }
 @keyframes workdown { from { clip-path: inset(0 0 100% 0 round 12px); transform: translateY(-10px); opacity: 0; } to { clip-path: inset(0 0 0 0 round 12px); transform: none; opacity: 1; } }
@@ -67,16 +71,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .work-item + .work-item { border-top: 1px solid #ebebef; }
 .work-title, .work-detail { display: block; overflow-wrap: anywhere; }
 .work-title { font-size: 13px; font-weight: 600; }
-.work-detail { color: #555764; font-size: 12px; margin-top: 3px; white-space: pre-wrap; }
-#agentLoad { display: flex; align-items: center; gap: 8px; padding: 6px 0 8px; font-size: 12px; color: #555764; border-bottom: 1px solid #ebebef; }
-#agentLoad b { color: #1a1714; font-weight: 600; }
+.work-detail { color: #a8adbd; font-size: 12px; margin-top: 3px; white-space: pre-wrap; }
+#agentLoad { display: flex; align-items: center; gap: 8px; padding: 6px 0 8px; font-size: 12px; color: #a8adbd; border-bottom: 1px solid rgba(255,255,255,.08); }
+#agentLoad b { color: #f5f6fa; font-weight: 600; }
 #agentLoad .slots { display: inline-flex; gap: 3px; }
 #agentLoad .slots i { width: 8px; height: 8px; border-radius: 50%; background: #e4e4ea; }
 #agentLoad .slots i.on { background: #7464e9; box-shadow: 0 0 6px #7464e9aa; animation: blink 1.2s ease-in-out infinite; }
 #agentLoad .ram { margin-left: auto; }
 @keyframes blink { 50% { opacity: .35; } }
-#pill:is([data-working="true"], [data-mood="thinking"]) { border-color: #7464e9; box-shadow: inset 0 0 12px #8173f445; }
-#pill:is([data-working="true"], [data-mood="thinking"]) #status { color: #4939b9; }
+#pill:is([data-working="true"], [data-mood="thinking"]) { border-color: #818cf8; box-shadow: inset 0 0 18px rgba(129,140,248,.28), 0 8px 28px rgba(0,0,0,.45); }
+#pill:is([data-working="true"], [data-mood="thinking"]) #status { color: #c7d2fe; }
 </style>
 </head>
 <body>
@@ -89,7 +93,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <button type="button" class="icon" id="mic" aria-label="Unmute microphone" aria-pressed="false" title="Unmute microphone (Ctrl+Space)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path id="muteSlash" d="m4 4 16 16"/></svg>
   </button>
-  <button type="button" class="icon" id="keyboard" aria-label="Type a message" aria-expanded="false" aria-controls="keyboardForm" title="Type a message">
+  <button type="button" class="icon" id="stopBtn" aria-label="Stop everything (Esc twice)" title="Emergency stop (Esc Esc)">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+  </button>
+  <button type="button" class="icon" id="keyboard" aria-label="Type a message (Ctrl+D)" aria-expanded="false" aria-controls="keyboardForm" title="Toggle typing mode (Ctrl+D)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h2m2 0h2m2 0h2m2 0h1M6 12h2m2 0h2m2 0h2m2 0h1M8 16h8"/></svg>
   </button>
   <button type="button" class="icon" id="hideLine" aria-label="Hide Jarvis bar" title="Hide Jarvis bar">×</button>
@@ -1043,6 +1050,24 @@ window.pauseLine = () => {
   setKeyboard(false);
 };
 window.resumeLine = () => { paused = false; sizeBar(); };
+window.toggleTyping = () => {
+  const open = $("#keyboardForm").hidden;
+  setKeyboard(open);
+  if (open) setTimeout(() => $("#message")?.focus(), 40);
+};
+window.emergencyStop = async () => {
+  try { playback?.stop(); } catch {}
+  try { if (asking) hideAsk(); } catch {}
+  if (turnTask) oldTasks.add(turnTask);
+  turnTask = null;
+  busy = false;
+  muteLine();
+  try { await api("/api/v1/tasks/cancel-all", { method: "POST", body: "{}" }, 3000); } catch {}
+  status("Stopped", "idle");
+  showAnswer("");
+  tr("kill_switch", {});
+};
+$("#stopBtn").onclick = () => { void window.emergencyStop(); };
 $("#hideLine").onclick = async (event) => {
   if (IN_BUBBLE) { window.muteLine?.(); tr("panel.close", {}); LineBubble.collapse(); return; }     // on the phone: fold the panel away (never hide the PC bar)
   const button = event.currentTarget;

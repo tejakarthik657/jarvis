@@ -67,6 +67,7 @@ class Settings:
     compat_api_key = _env("COMPAT_API_KEY")
     compat_smart_model = _env("COMPAT_SMART_MODEL")
     compat_fast_model = _env("COMPAT_FAST_MODEL")
+    vision_enabled = _bool("VISION_ENABLED", False)
 
     # ---- Voice ------------------------------------------------------------
     voice_provider = _env("VOICE_PROVIDER", "sarvam").lower()

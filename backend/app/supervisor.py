@@ -148,6 +148,16 @@ class Supervisor:
             return True
         return False
 
+    def cancel_all(self) -> int:
+        """Skydive-style emergency stop: cancel every running task and pending approval immediately."""
+        count = 0
+        for task_id, t in list(self._tasks.items()):
+            approvals.cancel_for_task(task_id)
+            if t and not t.done():
+                t.cancel()
+                count += 1
+        return count
+
     async def shutdown(self) -> None:
         self._loop = None
         tasks = list(self._tasks.values())

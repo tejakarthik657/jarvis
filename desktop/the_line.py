@@ -24,10 +24,11 @@ import webview
 BACKEND = os.getenv("LINE_URL", f"http://127.0.0.1:{os.getenv('PORT', '8080')}").rstrip("/")
 TOKEN = os.getenv("APP_TOKEN", "")
 HEADERS = {"X-Equal-Token": TOKEN} if TOKEN else {}
-W, PILL_H = 440, 46
+W, PILL_H = 472, 48
 H_COLLAPSED, H_MAX = PILL_H, 470
-RADIUS = 12                      # corner radius in CSS px; overlay.html uses the same value
-RIGHT_GAP, TOP_GAP = 16, 12      # the bar opens in the top-right corner, clear of the screen edge
+RADIUS = 16                      # sleek Skydive pill corner radius in CSS px; overlay.html uses the same value
+RIGHT_GAP, TOP_GAP = 16, 12
+HUD_POSITION = os.getenv("HUD_POSITION", "top-center").lower()   # top-center (Skydive style) | top-right
 
 
 def _shape(win: "webview.Window", sections: list[tuple[int, int]]) -> None:
@@ -201,9 +202,29 @@ def _hotkey(api: LineApi) -> None:
         def toggle() -> None:
             if api.win and api.visible:
                 api.win.run_js("void window.toggleCall?.(true)")
+        def toggle_typing() -> None:
+            if api.win and api.visible:
+                api.win.run_js("void window.toggleTyping?.()")
+        last_esc = [0.0]
+        def on_esc() -> None:
+            now = time.monotonic()
+            if now - last_esc[0] <= 0.45:
+                last_esc[0] = 0.0
+                try:
+                    req = urllib.request.Request(f"{BACKEND}/api/v1/tasks/cancel-all", data=b"{}", method="POST",
+                                                 headers={"content-type": "application/json", **HEADERS})
+                    urllib.request.urlopen(req, timeout=2).read()
+                except Exception:
+                    pass
+                if api.win and api.visible:
+                    api.win.run_js("void window.emergencyStop?.()")
+            else:
+                last_esc[0] = now
         keyboard.add_hotkey("ctrl+space", toggle)
+        keyboard.add_hotkey("ctrl+d", toggle_typing)
+        keyboard.add_hotkey("esc", on_esc)
     except Exception as e:  # global hotkeys may need extra rights on some systems; the mic button still works
-        print("Ctrl+Space unavailable:", e)
+        print("global hotkeys unavailable:", e)
 
 
 def _single_instance() -> bool:
@@ -255,9 +276,10 @@ def main() -> None:
     except Exception:
         pass
     url = f"{BACKEND}/overlay?v={int(time.time())}" + (f"&token={TOKEN}" if TOKEN else "")      # fresh each start: no stale bar
+    start_x = max(0, (api.screen_w - W) // 2) if HUD_POSITION == "top-center" else max(0, api.screen_w - W - RIGHT_GAP)
     win = webview.create_window("Jarvis", url, width=W, height=H_COLLAPSED,
-                                x=max(0, api.screen_w - W - RIGHT_GAP), y=TOP_GAP, frameless=True,   # top-right corner
-                                on_top=True, transparent=False, background_color="#FFFFFF",   # shape = SetWindowRgn, never a black backdrop
+                                x=start_x, y=TOP_GAP, frameless=True,   # top-center Skydive HUD by default
+                                on_top=True, transparent=False, background_color="#111216",   # dark-glass Skydive backdrop
                                 easy_drag=False, resizable=False, shadow=False, focus=True, min_size=(W, H_COLLAPSED))
     api.win = win
     win.expose(api.move_by, api.resize_sections, api.open_link)

@@ -344,6 +344,14 @@ def get_task(task_id: str):
     return task_detail(task_id)
 
 
+@app.post(f"{API}/tasks/cancel-all", dependencies=[Depends(auth)])
+def cancel_all_tasks():
+    """Skydive-style kill switch: immediately stop all active agent tasks and clear pending approvals."""
+    n = supervisor.cancel_all()
+    bus.publish("agent.stopped", {"cancelled": n}, actor="user")
+    return {"cancelled": n}
+
+
 @app.post(f"{API}/tasks/{{task_id}}/cancel", dependencies=[Depends(auth)])
 def cancel_task(task_id: str):
     if not db.get("tasks", "id", task_id):

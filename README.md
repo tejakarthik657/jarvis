@@ -38,7 +38,7 @@ npm run build
 
 Jarvis is preconfigured to use **Groq** (OpenAI-compatible) via `LLM_PROVIDERS=compat,openai,bedrock`:
 
-- **Option 1 — Inside the app (recommended):** Open **You → API keys** (`http://localhost:8080/app2/#you`). **Groq** is selected by default: paste your key from [console.groq.com/keys](https://console.groq.com/keys), pick your models (`llama-3.3-70b-versatile` / `llama-3.1-8b-instant`), and click **Save & test**. Keys are stored locally in `backend/data/keys.json` (gitignored).
+- **Option 1 — Inside the app (recommended):** Open **You → API keys** (`http://localhost:8080/app2/#you`). **Groq** is selected by default: paste your key from [console.groq.com/keys](https://console.groq.com/keys), pick your models (`openai/gpt-oss-120b` / `openai/gpt-oss-20b`), and click **Save & test**. Keys are stored locally in `backend/data/keys.json` (gitignored).
 - **Option 2 — Via `.env`:** Copy `.env.example` to `.env` and fill in `COMPAT_API_KEY`. Never commit `.env`.
 
 | Key | Purpose | Where to get it |

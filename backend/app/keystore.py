@@ -42,10 +42,10 @@ ENV0 = {f["name"]: getattr(settings, f["attr"], "") or "" for f in FIELDS}     #
 
 
 PROVIDERS = [   # what the Keys card offers in its dropdown, besides "Add your own type"
-    {"id": "groq", "label": "Groq (fast free-tier models: Llama, Qwen…)", "fields": [], "preset": {
+    {"id": "groq", "label": "Groq (fast free-tier models: GPT-OSS, Qwen…)", "fields": [], "preset": {
         "label": "Groq", "base_url": "https://api.groq.com/openai/v1", "get": "https://console.groq.com/keys",
-        "smart": ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "openai/gpt-oss-120b"],
-        "fast": ["llama-3.1-8b-instant", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"]}},
+        "smart": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
+        "fast": ["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"]}},
     {"id": "openrouter", "label": "OpenRouter (any model: Claude, GPT, Gemini…)", "fields": [], "preset": {
         "label": "OpenRouter", "base_url": "https://openrouter.ai/api/v1", "get": "https://openrouter.ai/settings/keys",
         "smart": ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5", "deepseek/deepseek-v4.1-flash", "anthropic/claude-sonnet-5.5", "google/gemini-4-hydrogen"],

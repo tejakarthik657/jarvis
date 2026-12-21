@@ -142,7 +142,7 @@ export default function ApiKeys() {
             </label>
             {custom.kind === "llm" && <>
               <label className="keylabel">Base URL<input value={custom.base_url} placeholder="https://api.groq.com/openai/v1" onChange={(e) => setCustom({ ...custom, base_url: e.target.value })} /></label>
-              <label className="keylabel">Model name<input value={custom.smart_model} placeholder="llama-3.3-70b-versatile" onChange={(e) => setCustom({ ...custom, smart_model: e.target.value })} /></label>
+              <label className="keylabel">Model name<input value={custom.smart_model} placeholder="openai/gpt-oss-120b" onChange={(e) => setCustom({ ...custom, smart_model: e.target.value })} /></label>
               <label className="keylabel">Quick model (optional)<input value={custom.fast_model} placeholder="same as above" onChange={(e) => setCustom({ ...custom, fast_model: e.target.value })} /></label>
             </>}
             <label className="keylabel">Key<input type="password" autoComplete="off" value={custom.key} placeholder="Paste here" onChange={(e) => setCustom({ ...custom, key: e.target.value })} /></label>

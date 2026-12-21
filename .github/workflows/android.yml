@@ -8,6 +8,9 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -33,10 +36,20 @@ jobs:
       - name: Build Jarvis debug APK (arm64-v8a)
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Copy APK with friendly name
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Jarvis-debug.apk
+
       - name: Upload Jarvis-debug.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: Jarvis-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/Jarvis-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish direct-download Release (Jarvis-debug.apk)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --title "Jarvis Android APK (latest)" --notes "Direct download for Jarvis-debug.apk (arm64-v8a)." --latest
+          gh release upload apk-latest app/build/outputs/apk/debug/Jarvis-debug.apk --clobber

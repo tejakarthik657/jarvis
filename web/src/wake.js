@@ -31,6 +31,9 @@ export function wakeReason(text) {
   return "";
 }
 
+export const isActivatePhrase = (text) => /\b(?:jarvis|jarvise|jarvys|javis|jarves)\b[\s,.!?]*\b(?:karthik|karthick|kartik|karthic|carthik)\s+(?:here|is here|speaking)\b/iu.test(text || "");
+export const isSleepPhrase = (text) => /\b(?:(?:jarvis|jarvise|jarvys|javis|jarves)[\s,.!?]*(?:see\s+(?:you|u)\s+later|bye|goodbye|good\s*night|go to sleep|sleep now|shut down|stop listening)|(?:see\s+(?:you|u)\s+later|bye|goodbye|good\s*night)[\s,.!?]*(?:jarvis|jarvise|jarvys|javis|jarves))\b/iu.test(text || "");
+
 export function addressed(text, lastExchangeMs = 0) {
   if (!(text || "").trim()) return false;
   if (wakeReason(text)) return true;                            // the name at the very start of the sentence

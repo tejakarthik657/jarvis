@@ -563,10 +563,10 @@ async function toggleCall(byHand) {
   const epoch = ++micEpoch;
   micOn = true;
   if (IN_BUBBLE) lastExchange = Date.now();                // tapping the mic is intent enough: the first sentence needs no "Hey Friday"
-  if (byHand === true) inFlow = true;                      // you unmuted by hand: talk in a flow, commands need no "Hey Line" (18 Dec)
-  tr("mic.on", { epoch });
+  if (byHand === true) { inFlow = true; sleeping = false; }     // unmuted by hand: ready immediately
+  tr("mic.on", { epoch, sleeping });
   micButton();
-  if (!busy) status("Opening microphone…", "listening");
+  if (!busy) status(sleeping ? STANDBY_TEXT : "Opening microphone…", "listening");
   try {
     const ctx = audio();
     await ctx.resume();
@@ -583,8 +583,8 @@ async function toggleCall(byHand) {
     sampler.port.onmessage = ({ data }) => listen(data);
     // The worklet leaves its output silent. Connecting it keeps the audio graph running.
     input.connect(sampler).connect(ctx.destination);
-    tr("mic.ready", { sampleRate: ctx.sampleRate });
-    if (!busy) status("Listening", "listening");
+    tr("mic.ready", { sampleRate: ctx.sampleRate, sleeping });
+    if (!busy) status(sleeping ? STANDBY_TEXT : "Listening", "listening");
   } catch (error) {
     tr("mic.error", { name: error.name, message: error.message });
     if (epoch !== micEpoch) return;
@@ -734,9 +734,14 @@ $("#keyboardForm").onsubmit = (event) => {
   runTurn(text, false);
 };
 
-// Only act on speech meant for Jarvis ("Hey Jarvis, ..."), or a follow-up shortly after it answered. A script you are
-// recording or a conversation in the room is ignored and never saved.
-let lastExchange = 0, inFlow = false, mediaPlaying = false, mediaSince = 0;   // mediaPlaying: Line just started a video or song          // after the first "Hey Jarvis" the conversation flows: no wake word until you mute
+// Only act on speech meant for Jarvis ("Hey Jarvis, Karthik here"), or a follow-up while awake.
+// Saying "Hey Jarvis, see you later" puts Jarvis back into silent standby sleep (no button/double-tap needed to wake again).
+let lastExchange = 0, inFlow = false, sleeping = true, mediaPlaying = false, mediaSince = 0;
+const STANDBY_TEXT = "Standby · “Hey Jarvis, Karthik here”";
+const ACTIVATE_RE = /\b(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)\b[\s,.!?]*\b(?:karthik|karthick|kartik|karthic|carthik)\s+(?:here|is here|speaking)\b/iu;
+const SLEEP_RE = /\b(?:(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)[\s,.!?]*(?:see\s+(?:you|u)\s+later|bye|goodbye|good\s*night|go to sleep|sleep now|shut down|stop listening)|(?:see\s+(?:you|u)\s+later|bye|goodbye|good\s*night)[\s,.!?]*(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस))\b/iu;
+const WAKE_STRIP_RE = /^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo|a)?[\s,.!]*(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)[\s,.!?]*(?:(?:karthik|karthick|kartik|karthic|carthik)\s+(?:here|is here|speaking)[\s,.!?]*)?/iu;
+const WAKE_ONLY_RE = /^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo)?[\s,.!]*(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)?[\s,.!?]*$/iu;
 // ---- wake phrase (same logic as web/src/wake.js; the speech recognizer spells the name many ways, so near-misses count) ----
 const WAKE_GREET = new Set(["hey", "hi", "hello", "ok", "okay", "yo", "hai", "hay", "హే", "హేయ్", "హాయ్", "ఓకే", "హలో", "हे", "हाय", "ओके"]);
 const WAKE_JARVIS = ["jarvis", "jarvise", "jarvys", "javis", "jarves", "జార్విస్", "जार्विस"];
@@ -846,26 +851,63 @@ async function runTurn(input, spoken) {
       language = transcript.language_code;
       tr("stt.result", { ms: Math.round(performance.now() - t0), chars: (text || "").length, lang: language, text: (text || "").slice(0, 40) });
       if (!text) { tr("stt.empty", {}); status("Didn't catch that", "idle"); return; }
-      if (!wakeReason(text) && wakeTail(text)) text = wakeTail(text);   // talk before "Hey Line" is dropped, the command after it is kept
-      if (mediaPlaying && (wakeReason(text) || wakeTail(text))) {        // a video is playing: its speech runs on after yours,
-        const body = text.replace(/^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo|a)?[\s,.!]*(?:line|lyne|lain|lion|friday)[\s,.!?]*/iu, "");
-        const first = (body.match(/^.*?[.?!](?=\s|$)/u) || [body])[0];  // so only your first sentence after "Hey Line" counts
-        if (first && first !== body) { tr("media.trim", { kept: first.slice(0, 40) }); text = "Hey Jarvis, " + first; }
-      }
-      if (!addressed(text)) {                                // not meant for Line: ignored, nothing saved, and you are told why
-        tr("wake.ignored", { text: text.slice(0, 40), reason: "no wake phrase and no recent answer to follow up on" });
-        status("Heard “" + clip(text, 30) + "” · say “Hey Jarvis” first", micOn ? "listening" : "idle");
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => { if (!busy && !playback && !asking) status(micOn ? "Listening for “Hey Jarvis”…" : "Mic muted", micOn ? "listening" : "idle"); }, 4000);
+      if (!wakeReason(text) && wakeTail(text)) text = wakeTail(text);   // talk before "Hey Jarvis" is dropped, the command after it is kept
+      // ---- Skydive/Freefall voice sleep ("Hey Jarvis, see you later") ----
+      if (SLEEP_RE.test(text)) {
+        sleeping = true; inFlow = false; lastExchange = 0; mediaPlaying = false;
+        if (turnTask) oldTasks.add(turnTask);
+        turnTask = null;
+        post("/api/v1/tasks/cancel-all", {}, { "X-Equal-Surface": "line" }, 3000).catch(() => {});
+        const bye = "See you later, Karthik.";
+        status(STANDBY_TEXT, "idle");
+        tr("voice.sleep", { text: text.slice(0, 40) });
+        void speakReply(bye, language || "en-IN").then(() => {
+          if (sleeping && !busy && !playback) status(STANDBY_TEXT, "listening");
+        });
         return;
       }
-      if (!text.replace(/^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo)?[\s,.!]*(?:line|lyne|lain|lion|friday)?[\s,.!?]*$/iu, "")) {
-        lastExchange = Date.now(); inFlow = true;        // just "Hey Line": listen for the next sentence, no request sent
+      // ---- Skydive/Freefall voice activation ("Hey Jarvis, Karthik here") ----
+      if (ACTIVATE_RE.test(text)) {
+        sleeping = false; inFlow = true; lastExchange = Date.now();
+        const rest = text.replace(WAKE_STRIP_RE, "").trim();
+        tr("voice.activate", { text: text.slice(0, 40), has_cmd: !!rest });
+        if (!rest) {
+          const hi = "Welcome back, Karthik. Ready when you are.";
+          status("Listening · active", "listening");
+          void speakReply(hi, language || "en-IN");
+          return;
+        }
+        text = rest;
+      }
+      // While sleeping, ignore EVERYTHING except the wake phrase (no double-tap needed to wake back up!)
+      if (sleeping && !wakeReason(text)) {
+        tr("sleep.ignored", { text: text.slice(0, 40) });
+        status(STANDBY_TEXT, "listening");
+        return;
+      }
+      if (sleeping && wakeReason(text)) {
+        sleeping = false; inFlow = true; lastExchange = Date.now();
+        tr("voice.wake", { text: text.slice(0, 40) });
+      }
+      if (mediaPlaying && (wakeReason(text) || wakeTail(text))) {        // a video is playing: its speech runs on after yours,
+        const body = text.replace(WAKE_STRIP_RE, "");
+        const first = (body.match(/^.*?[.?!](?=\s|$)/u) || [body])[0];  // so only your first sentence after "Hey Jarvis" counts
+        if (first && first !== body) { tr("media.trim", { kept: first.slice(0, 40) }); text = "Hey Jarvis, " + first; }
+      }
+      if (!addressed(text)) {                                // not meant for Jarvis: ignored, nothing saved, and you are told why
+        tr("wake.ignored", { text: text.slice(0, 40), reason: "no wake phrase and no recent answer to follow up on" });
+        status("Heard “" + clip(text, 30) + "” · say “Hey Jarvis, Karthik here”", micOn ? "listening" : "idle");
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => { if (!busy && !playback && !asking) status(micOn ? (sleeping ? STANDBY_TEXT : "Listening…") : "Mic muted", micOn ? "listening" : "idle"); }, 4000);
+        return;
+      }
+      if (WAKE_ONLY_RE.test(text)) {
+        lastExchange = Date.now(); inFlow = true; sleeping = false;
         tr("wake.only", {});
         status("Listening…", "listening");
         return;
       }
-      inFlow = true;
+      inFlow = true; sleeping = false;
       if (mediaPlaying && /\b(?:pause|stop|mute|close|quit|exit)\b/i.test(text)) { mediaPlaying = false; tr("media.off", {}); }
       tr("wake.accepted", { text: text.slice(0, 40), followup: !wakeReason(text) });
     } else {
@@ -1123,6 +1165,10 @@ function connect() {
   ws.onclose = () => setTimeout(connect, 2500);
 }
 connect();
+// Zero-tap startup: enter silent standby mode automatically so "Hey Jarvis, Karthik here" works immediately
+if (!IN_BUBBLE) {
+  setTimeout(() => { if (!micOn && !paused) void toggleCall(false); }, 700);
+}
 </script>
 </body>
 </html>

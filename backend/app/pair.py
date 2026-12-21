@@ -134,7 +134,7 @@ def pair_html(request: Request, token: str) -> str:
                '<input name="c" type="password" autocomplete="off" placeholder="Access code" '
                'style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit">'
                '<button class="btn" style="width:100%;margin-top:10px;cursor:pointer">Continue</button></form></div>')
-    deep = f"lineoss://pair?server={quote(base, safe='')}" + (f"&token={quote(token, safe='')}" if token else "")
+    deep = f"jarvis://pair?server={quote(base, safe='')}" + (f"&token={quote(token, safe='')}" if token else "")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connect to Jarvis</title>{FONTS}<style>{STYLE}
 main{{max-width:520px;margin:0 auto;padding:36px 20px}}h1{{font-family:var(--serif);font-weight:400;font-size:36px;margin:0 0 8px}}

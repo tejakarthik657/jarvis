@@ -113,8 +113,8 @@ class BubbleService : Service() {
         )
         val n: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(ai.equal.companion.R.drawable.ic_fg)
-            .setContentTitle("Line bubble is on")
-            .setContentText("Tap to open Line. Turn it off in You > This phone.")
+            .setContentTitle("Jarvis bubble is on")
+            .setContentText("Tap to open Jarvis. Turn it off in You > This phone.")
             .setContentIntent(open).setOngoing(true).setPriority(NotificationCompat.PRIORITY_MIN).build()
         val special = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         // The microphone service type is claimed ONLY while the panel is open (so Android and Samsung show no microphone
@@ -278,7 +278,7 @@ class BubbleService : Service() {
                         c.inputStream.bufferedReader().use { it.readText() }
                     }.getOrNull()
                 }
-                if (html == null || web !== self) { if (html == null) { android.widget.Toast.makeText(this@BubbleService, "Can't reach Line", android.widget.Toast.LENGTH_SHORT).show(); stopVoice() }; return@launch }
+                if (html == null || web !== self) { if (html == null) { android.widget.Toast.makeText(this@BubbleService, "Can't reach Jarvis", android.widget.Toast.LENGTH_SHORT).show(); stopVoice() }; return@launch }
                 val page = html.replaceFirst("<head>", "<head><script>window.__API=" + org.json.JSONObject.quote(server) + ";</script>")
                 self.loadDataWithBaseURL("https://appassets.androidplatform.net/overlay?device=phone&head=1$token", page, "text/html", "utf-8", null)
             }

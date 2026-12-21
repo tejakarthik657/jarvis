@@ -122,7 +122,7 @@ fun Mascot(
     Canvas(
         modifier
             .size(size)
-            .semantics { contentDescription = "Line assistant, ${mood.name.lowercase()}" }
+            .semantics { contentDescription = "Jarvis assistant, ${mood.name.lowercase()}" }
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     pressed = true

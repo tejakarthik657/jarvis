@@ -77,7 +77,7 @@ fun HomeScreen(vm: AppViewModel, onOpenTask: (String) -> Unit, onMemory: () -> U
     Column(Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Line", style = MaterialTheme.typography.titleMedium)
+                Text("Jarvis", style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val (c, t) = when (s.conn) {
                         Conn.ONLINE -> C.Green to "Agents online"

@@ -228,7 +228,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 refreshTasks()
                 onCreated(id)
             } catch (e: Exception) {
-                toast("Couldn't reach Line: ${e.message}")
+                toast("Couldn't reach Jarvis: ${e.message}")
             }
         }
     }

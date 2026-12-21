@@ -278,10 +278,10 @@ class MainActivity : ComponentActivity() {
         handleShare(intent)
     }
 
-    /** lineoss://pair?server=http://192.168.1.5:8080&token=...  (from the QR page): save the server and reconnect. */
+    /** jarvis://pair?server=http://192.168.1.5:8080&token=...  (from the QR page): save the server and reconnect. */
     private fun handlePair(intent: Intent?) {
         val data = intent?.data ?: return
-        if (data.scheme != "line" || data.host != "pair") return
+        if (data.scheme !in setOf("jarvis", "lineoss", "line") || data.host != "pair") return
         val server = data.getQueryParameter("server")?.trim()?.trimEnd('/') ?: return
         if (!(server.startsWith("http://") || server.startsWith("https://"))) return
         vm.saveSettings(server, data.getQueryParameter("token").orEmpty(), vm.prefs.speakReplies)

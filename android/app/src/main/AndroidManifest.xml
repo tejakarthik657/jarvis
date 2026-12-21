@@ -34,7 +34,7 @@
         android:name=".EqualApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Line"
+        android:label="Jarvis"
         android:supportsRtl="true"
         android:theme="@style/Theme.Equal"
         android:usesCleartextTraffic="true">
@@ -48,11 +48,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- lineoss://pair?server=...&token=... : the QR on the home page connects this phone to that server -->
+            <!-- jarvis://pair (and legacy lineoss://pair): the QR on the home page connects this phone to that server -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jarvis" android:host="pair" />
                 <data android:scheme="lineoss" android:host="pair" />
             </intent-filter>
             <!-- Share anything with Equal (PRD 2.2) -->
@@ -71,7 +72,7 @@
         <service
             android:name=".context.NotificationCatcher"
             android:exported="false"
-            android:label="Line context"
+            android:label="Jarvis context"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -93,7 +94,7 @@
         <service
             android:name=".device.PhoneHands"
             android:exported="false"
-            android:label="Line phone hands"
+            android:label="Jarvis phone hands"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

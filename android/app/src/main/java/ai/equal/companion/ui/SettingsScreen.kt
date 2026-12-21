@@ -67,7 +67,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             Text("Server", style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(12.dp))
-        Section("Where Line runs") {
+        Section("Where Jarvis runs") {
             val online = s.conn.toString().uppercase() == "ONLINE"
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                 Box(Modifier.size(8.dp).background(if (online) C.Green else C.Red, CircleShape))
@@ -93,8 +93,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
         }
         Section("Phone hands") {
-            Text(if (handsOn) "On. Line can open apps and read the screen when you ask. Sends, payments and deletes always ask you first."
-                 else "Off. Turn on Line phone hands in Accessibility so Line can use your apps for you.",
+            Text(if (handsOn) "On. Jarvis can open apps and read the screen when you ask. Sends, payments and deletes always ask you first."
+                 else "Off. Turn on Jarvis phone hands in Accessibility so Jarvis can use your apps for you.",
                 color = C.Muted, style = MaterialTheme.typography.bodySmall)
             androidx.compose.material3.OutlinedButton(onClick = {
                 ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))

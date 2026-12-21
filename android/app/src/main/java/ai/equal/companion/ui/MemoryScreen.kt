@@ -61,7 +61,7 @@ fun MemoryScreen(vm: AppViewModel, onBack: () -> Unit, requestContextPermissions
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = C.Ink) }
-            Text("What Line knows", style = MaterialTheme.typography.titleMedium)
+            Text("What Jarvis knows", style = MaterialTheme.typography.titleMedium)
         }
         LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {

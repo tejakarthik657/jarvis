@@ -150,6 +150,40 @@ def openai_tools(specs: dict[str, dict], *, compact: bool = False) -> list[dict]
             for n, s in specs.items()]
 
 
+_CORE_TOOLS = frozenset({
+    "open_app", "open_site", "ask_user", "search_web", "play_video",
+    "add_reminder", "ask_memory", "remember",
+    "pc_app", "pc_snapshot", "pc_click", "pc_type", "pc_shortcut", "pc_scroll", "pc_wait",
+})
+
+_TOOL_GROUPS: tuple[tuple[re.Pattern, frozenset[str]], ...] = (
+    (re.compile(r"\b(?:mail|email|inbox|gmail|reply|message|send|text|whatsapp|sms|tell)\b", re.I),
+     frozenset({"read_inbox", "message_someone"})),
+    (re.compile(r"\b(?:calendar|meeting|event|schedule|remind|reminder|todo|to-do|task|due|pending|tomorrow|today|week|alarm|cancel|move|reschedule)\b", re.I),
+     frozenset({"my_calendar", "change_calendar_item", "whats_due", "schedule_task", "list_schedules", "cancel_schedule", "reschedule", "add_todo", "pending_tasks", "do_pending_tasks", "task_status", "run_task"})),
+    (re.compile(r"\b(?:news|world|market|stock|nifty|sensex|price|weather|near|nearby|restaurant|hospital|cafe|map|read|page|url|website|browse|link)\b", re.I),
+     frozenset({"world_news", "market_today", "read_page", "nearby", "browse_in_background", "open_on_laptop", "play_latest_video", "youtube_link"})),
+    (re.compile(r"\b(?:split|side by side|quarter|corner|arrange|tile|layout|two browsers|three browsers|four browsers|tabs?)\b", re.I),
+     frozenset({"open_windows_side_by_side", "arrange_windows"})),
+    (re.compile(r"\b(?:phone|mobile|android|zomato|swiggy|gpay|phonepe|ola|uber)\b", re.I),
+     frozenset({"open_on_phone", "do_on_phone", "read_phone_screen", "send_link_to_phone", "my_devices"})),
+    (re.compile(r"\b(?:files?|folders?|downloads?|documents?|explorer|copy|paste|clipboard|screen|screenshot|display|powershell|terminal|cmd|process|kill|registry|setting|drag|move mouse|multiedit|multiselect|notify|notification)\b", re.I),
+     frozenset({"pc_screenshot", "pc_move", "pc_clipboard", "pc_filesystem", "pc_powershell", "pc_process", "pc_registry", "pc_displayinventory", "pc_notification", "pc_multiedit", "pc_multiselect", "pc_scrape"})),
+    (re.compile(r"\b(?:profile|who am i|about me|my name|city|prefer|rule|forget|update|activity|recap|history|approve|yes|no|device)\b", re.I),
+     frozenset({"about_me", "update_about_me", "update_memory", "update_profile", "recent_activity", "session_recap", "answer_approval", "my_devices"})),
+)
+
+
+def _select_tools_for_request(text: str, specs: dict[str, dict]) -> dict[str, dict]:
+    """Select core + query-relevant tools so small-TPM providers (e.g. Groq 8k TPM) still have PC control without HTTP 413."""
+    keep = set(_CORE_TOOLS)
+    for pat, group in _TOOL_GROUPS:
+        if pat.search(text or ""):
+            keep.update(group)
+    # Cap at the tools that actually exist in specs
+    return {name: spec for name, spec in specs.items() if name in keep}
+
+
 def classify(exc: BaseException) -> str:
     if isinstance(exc, jsonschema.ValidationError):
         return "schema_violation"
@@ -355,8 +389,10 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
         from . import mcp_hub
         specs = {name: spec for name, spec in specs.items() if name not in devices.PC_TOOLS and not mcp_hub.is_pc_tool(name)}
     is_compat = bool(p is not None and p.name == "compat")
-    if is_compat and not settings.groww_api_key:       # keep free-tier TPM payload small (Groq 8k TPM)
-        specs = {name: spec for name, spec in specs.items() if not name.startswith("groww_")}
+    if is_compat:                                      # smart per-request tool subset keeps ALL 21 pc_* + core tools well under Groq's 8k TPM cap
+        specs = _select_tools_for_request(text, specs)
+        if not settings.groww_api_key:
+            specs = {name: spec for name, spec in specs.items() if not name.startswith("groww_")}
     tools = openai_tools(specs, compact=is_compat)
     if spoken:
         from .persona import ASK_POLICY, ROUTING_RULES, SPOKEN_STYLE, TOOL_RULES
@@ -391,7 +427,8 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
         dom = bool(re.search(r"\b(?:video|link|page|result|first|second|third|last|tab|site|button|search box)\b", text, re.I))
         snap = await mcp_hub.call("pc_snapshot", {"use_dom": dom}, timeout=25)
         log.info("  PC FAST: screen read up front in %.2f s (dom=%s, %d chars)", time.perf_counter() - t_snap, dom, len(snap))
-        messages.append({"role": "user", "content": "SCREEN RIGHT NOW (just captured for you):\n" + snap[:9000]})
+        snap_limit = 4500 if is_compat else 9000
+        messages.append({"role": "user", "content": "SCREEN RIGHT NOW (just captured for you):\n" + snap[:snap_limit]})
         messages[0]["content"] += PC_FAST
         send = lambda m, t: _chat(p, m, t, spoken=True)          # the quick model: ~1 s a round instead of 2-4 s
     used: list[dict] = []

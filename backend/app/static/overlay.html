@@ -853,6 +853,7 @@ function addressed(text) {
   // While media (YouTube, Spotify, etc.) is playing, NEVER treat background speaker audio as commands — require "Hey Jarvis"!
   if (mediaPlaying && Date.now() - mediaSince > 600000) mediaPlaying = false;
   if (mediaPlaying) return Boolean(wakeReason(text) || wakeTail(text));
+  if (wakeReason(text) || wakeTail(text)) return true;
   const flowing = inFlow || Date.now() - lastExchange < 60000;
   // Conversation mode: after "Hey Jarvis" (when no media is playing), follow-ups go straight through until sleep/mute.
   if (inFlow && (text || "").trim().split(/\s+/).length >= 2) return true;

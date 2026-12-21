@@ -302,7 +302,39 @@ async def try_handle(text: str, device: str) -> str | None:
     if len(parsed) == 1 and parsed[0]["kind"] in ("app", "web", "phone") and not single_search:
         return None                                                              # one plain action: the normal router already does it
                                                                                  # (a site search is done here: ~1 s, no model)
-    from . import windows_layout
+    from . import devices, windows_layout
+    chosen = devices.target()
+    act_on_phone = (device == "phone") or (chosen == "phone")
+    # If the user selected "Act on: Phone", route web URLs and bare app opens to the PHONE, never the PC browser!
+    if act_on_phone and not re.search(r"\b(?:on|in)\s+(?:my\s+|the\s+)?(?:pc|laptop|computer|desktop|windows)\b", text, re.I):
+        phone_jobs = []
+        for p in parsed:
+            if p["kind"] == "web" and p.get("urls"):
+                for u in p["urls"]:
+                    phone_jobs.append(("url", p["label"], u))
+            elif p["kind"] == "app":
+                phone_jobs.append(("app", p["label"], p["label"]))
+            elif p["kind"] == "phone":
+                phone_jobs.append(("phone", p["app"], p))
+        if phone_jobs:
+            from . import mcp_tools, phone
+            out_msgs = []
+            for kind, label, val in phone_jobs:
+                if not devices.is_online("phone"):
+                    out_msgs.append(f"Your phone is offline — open Jarvis on your phone to open {label}")
+                    continue
+                try:
+                    if kind == "url":
+                        await phone.command("open_url", {"url": val})
+                        out_msgs.append(f"Opened {label} on your phone")
+                    elif kind == "app":
+                        with devices.request_device("phone", allow_phone=True):
+                            out_msgs.append(await mcp_tools.open_on_phone(app=val))
+                    else:
+                        out_msgs.append(await _phone(val))
+                except Exception as e:
+                    out_msgs.append(f"Couldn't open {label} on your phone: {e}")
+            return "; ".join(out_msgs).rstrip(".") + "."
     web = [u for p in parsed if p["kind"] == "web" for u in p["urls"]][:6]
     apps = [p for p in parsed if p["kind"] == "app"]
     phones = [p for p in parsed if p["kind"] == "phone"]

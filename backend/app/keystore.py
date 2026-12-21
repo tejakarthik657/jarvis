@@ -50,10 +50,10 @@ PROVIDERS = [   # what the Keys card offers in its dropdown, besides "Add your o
         "label": "Google Gemini", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "get": "https://aistudio.google.com/apikey",
         "smart": ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
         "fast": ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]}},
-    {"id": "openrouter", "label": "OpenRouter (any model: Claude, GPT, Gemini…)", "fields": [], "preset": {
+    {"id": "openrouter", "label": "OpenRouter (any model + FREE Vision options)", "fields": [], "preset": {
         "label": "OpenRouter", "base_url": "https://openrouter.ai/api/v1", "get": "https://openrouter.ai/settings/keys",
-        "smart": ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5", "deepseek/deepseek-v4.1-flash", "anthropic/claude-sonnet-5.5", "google/gemini-4-hydrogen"],
-        "fast": ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna", "deepseek/deepseek-v4.1-flash", "google/gemini-3.8-flash"]}},   # cheap and fast first (tested 16 Dec)
+        "smart": ["google/gemma-3-27b-it:free", "qwen/qwen2.5-vl-32b-instruct:free", "openai/gpt-6-luna", "anthropic/claude-haiku-5.5", "deepseek/deepseek-v4.1-flash"],
+        "fast": ["google/gemma-3-27b-it:free", "anthropic/claude-haiku-5.5", "openai/gpt-6-luna", "deepseek/deepseek-v4.1-flash"]}},
     {"id": "openai", "label": "OpenAI (language model)", "fields": ["OPENAI_API_KEY", "OPENAI_SMART_MODEL", "OPENAI_FAST_MODEL"]},
     {"id": "sarvam", "label": "Sarvam (speech: Telugu, Hindi, English)", "fields": ["SARVAM_API_KEY"]},
     {"id": "tavily", "label": "Tavily (web and news search)", "fields": ["TAVILY_API_KEY"]},

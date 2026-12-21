@@ -506,7 +506,24 @@ setInterval(() => {                                      // phone head ends quie
     }
   }
 }, 5000);
-const MIN_LEVEL = 0.012, NOISE_MULT = 3.5, ONSET_MS = 120, MIN_SPEECH_MS = 260, END_SILENCE_MS = 600;
+function playChime(kind) {
+  try {
+    const ctx = audio();
+    if (ctx.state === "suspended") void ctx.resume();
+    const now = ctx.currentTime;
+    const notes = kind === "wake" ? [523.25, 783.99] : [587.33, 392.0];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.08 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.14);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.16);
+    });
+  } catch {}
+}
+const MIN_LEVEL = 0.012, NOISE_MULT = 3.5, ONSET_MS = 90, MIN_SPEECH_MS = 240, END_SILENCE_MS = 420;
 function audio() { return context ||= new AudioContext({ sampleRate: 16000 }); }
 function loadSampler(ctx) {
   const code = `
@@ -764,6 +781,7 @@ window.setLocalWakeActive = (on) => {
 window.wakeFromLocal = () => {
   if (paused) return;
   tr("wake.local_hit", {});
+  playChime("wake");
   sleeping = false; inFlow = true; lastExchange = Date.now();
   try { native()?.set_standby?.(false); } catch {}
   if (!micOn) void toggleCall(true);
@@ -883,6 +901,7 @@ async function runTurn(input, spoken) {
       if (SLEEP_RE.test(text)) {
         if (turnTask) oldTasks.add(turnTask);
         turnTask = null;
+        playChime("sleep");
         post("/api/v1/tasks/cancel-all", {}, { "X-Equal-Surface": "line" }, 3000).catch(() => {});
         const bye = "See you later, Karthik.";
         tr("voice.sleep", { text: text.slice(0, 40) });

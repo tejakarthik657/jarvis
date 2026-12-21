@@ -209,12 +209,12 @@ async def open_site(site: str, device: str = "") -> str:
     import re
     import httpx
 
-    from . import devices, phone, webintel
+    from . import devices, phone, tile_intent, webintel
     s = site.strip().lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").strip("/ ")
-    url = None
-    if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", s.split("/")[0]):
+    url = tile_intent.KNOWN.get(s) or tile_intent.KNOWN.get(re.sub(r"^(?:the|my)\s+", "", s))
+    if not url and re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", s.split("/")[0]):
         url = "https://" + s
-    else:
+    if not url:
         slug = re.sub(r"[^a-z0-9]", "", s)
         if slug:
             try:

@@ -317,12 +317,46 @@ def main() -> None:
         except Exception as exc:
             print("offline wake init error:", exc)
 
+    def start_highlights() -> None:
+        """Phase 4: flash a glowing Skydive ring whenever Jarvis clicks/moves via Windows-MCP."""
+        try:
+            from highlight_overlay import HighlightOverlay
+            ov = HighlightOverlay()
+            if not ov.start():
+                return
+            # Lightweight polling of recent pc_click / pc_move coordinates from backend trace (no extra ws lib!)
+            seen_seq = 0
+            while True:
+                try:
+                    req = urllib.request.Request(f"{BACKEND}/api/v1/trace?limit=15", headers=HEADERS)
+                    with urllib.request.urlopen(req, timeout=3) as r:
+                        data = json.load(r)
+                    for ev in data.get("events") or []:
+                        seq = int(ev.get("seq") or 0)
+                        if seq <= seen_seq:
+                            continue
+                        seen_seq = seq
+                        if ev.get("type") == "mcp.call":
+                            d = ev.get("data") or {}
+                            tool = str(d.get("tool") or "")
+                            args = d.get("args") or {}
+                            loc = args.get("loc") or args.get("coordinate")
+                            if tool in ("pc_click", "pc_move", "pc_type") and isinstance(loc, list) and len(loc) == 2:
+                                lbl = str(args.get("label") or tool.replace("pc_", "").title())
+                                ov.flash(int(loc[0]), int(loc[1]), lbl)
+                except Exception:
+                    pass
+                time.sleep(0.45)
+        except Exception as exc:
+            print("highlight overlay watcher error:", exc)
+
     def started() -> None:
         _shape(win, api.sections)
         threading.Thread(target=_hotkey, args=(api,), daemon=True).start()
         threading.Thread(target=_presence, daemon=True).start()
         threading.Thread(target=_follow_visibility, args=(api,), daemon=True).start()
         threading.Thread(target=start_wake, daemon=True).start()
+        threading.Thread(target=start_highlights, daemon=True).start()
 
     _allow_mic_for_line()
     webview.start(started, gui="edgechromium")

@@ -336,7 +336,17 @@ async def _chat_raw(p, messages: list[dict], tools: list[dict] | None, *, spoken
         except Exception as e:
             if "reasoning" not in str(e).lower():
                 raise
-    return await p._get().chat.completions.create(**kwargs)
+    try:
+        return await p._get().chat.completions.create(**kwargs)
+    except Exception as e:
+        # Instant fallback on Groq/compat HTTP 429: switch to the other model bucket (~0.7s) instead of sleeping 30s!
+        if p.name == "compat" and ("429" in str(e) or type(e).__name__ == "RateLimitError"):
+            alt = p._fast if kwargs["model"] == p._smart else p._smart
+            if alt and alt != kwargs["model"]:
+                log.warning("  MODEL %s rate-limited (429), switching immediately to %s", kwargs["model"], alt)
+                kwargs["model"] = alt
+                return await p._get().chat.completions.create(**kwargs)
+        raise
 
 
 NEWEST_ONLY = ("\nNEVER RE-OPEN WHAT IS OPEN: if Google Maps, YouTube or another site is already open on the PC, use that window; never open it again. A route or directions request ('route A to B', 'road A to B', 'directions from A to B') is ONE open_site call with https://www.google.com/maps/dir/A/B, nothing else. 'Open Google Maps' alone opens plain Google Maps with no route. A sentence fragment with no request ('In Google Maps search.') gets a one-line question back, no tools."
@@ -356,7 +366,7 @@ _ON_SCREEN = re.compile(r"\b(?:scroll|click|tap|type|press|select|open the (?:fi
                         r"play (?:the|this|that) (?:first|second|video)|in (?:the )?(?:calculator|notepad|window))\b", re.I)
 _VISUAL_TASK = re.compile(r"\b(?:canva|design|poster|figma|paint|draw|sketch|layout|color|screenshot|look at (?:my|the) screen|"
                           r"what(?:'s| is) on (?:my|the) screen|see (?:my|the) screen|describe (?:my|the) screen)\b", re.I)
-_VISION_HINTS = ("gemini", "gpt-4o", "gpt-5", "gpt-6", "claude", "vision", "llava", "qwen-vl", "qwen2.5-vl", "pixtral")
+_VISION_HINTS = ("gemini", "gemma-3", "gpt-4o", "gpt-5", "gpt-6", "claude", "vision", "llava", "qwen-vl", "qwen2.5-vl", "pixtral")
 
 
 def _is_vision_model(p) -> bool:
@@ -420,6 +430,12 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
     if is_compat:                                      # smart per-request tool subset keeps ALL 21 pc_* + core tools well under Groq's 8k TPM cap
         if "groq.com" in (settings.compat_base_url or "").lower():
             specs = _select_tools_for_request(text, specs)
+            # Always keep phone action tools when user explicitly toggled Phone or Both (hybrid)!
+            if chosen in ("phone", "hybrid"):
+                full_specs = await tool_specs()
+                for pn in ("open_on_phone", "do_on_phone", "read_phone_screen", "send_link_to_phone"):
+                    if pn in full_specs:
+                        specs[pn] = full_specs[pn]
         if not settings.groww_api_key:
             specs = {name: spec for name, spec in specs.items() if not name.startswith("groww_")}
     tools = openai_tools(specs, compact=is_compat)

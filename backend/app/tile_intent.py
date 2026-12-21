@@ -26,8 +26,15 @@ KNOWN = {
     "whatsapp": "https://web.whatsapp.com/", "instagram": "https://www.instagram.com/", "netflix": "https://www.netflix.com/",
     "linkedin": "https://www.linkedin.com/", "github": GITHUB, "github link": GITHUB, "github repo": GITHUB, "jarvis github": GITHUB, "my github": GITHUB, "github page": GITHUB, "x": "https://x.com/", "twitter": "https://x.com/",
     "google": "https://www.google.com/", "chatgpt": "https://chatgpt.com/", "claude": "https://claude.ai/",
-    "calendar": "https://calendar.google.com/", "drive": "https://drive.google.com/", "news": "https://news.google.com/",
-    "groww": "https://groww.in/", "amazon": "https://www.amazon.in/", "flipkart": "https://www.flipkart.com/",
+    "calendar": "https://calendar.google.com/", "google calendar": "https://calendar.google.com/",
+    "drive": "https://drive.google.com/", "google drive": "https://drive.google.com/", "google drives": "https://drive.google.com/",
+    "docs": "https://docs.google.com/", "google docs": "https://docs.google.com/",
+    "sheets": "https://sheets.google.com/", "google sheets": "https://sheets.google.com/",
+    "slides": "https://slides.google.com/", "google slides": "https://slides.google.com/",
+    "canva": "https://www.canva.com/", "notion": "https://www.notion.so/", "figma": "https://www.figma.com/",
+    "reddit": "https://www.reddit.com/", "wikipedia": "https://en.wikipedia.org/", "stackoverflow": "https://stackoverflow.com/",
+    "telegram": "https://web.telegram.org/", "discord": "https://discord.com/app", "slack": "https://app.slack.com/",
+    "news": "https://news.google.com/", "groww": "https://groww.in/", "amazon": "https://www.amazon.in/", "flipkart": "https://www.flipkart.com/",
 }
 
 

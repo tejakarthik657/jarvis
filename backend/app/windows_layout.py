@@ -23,9 +23,12 @@ BROWSERS = {   # ProgId prefix in UrlAssociations -> exe name and usual install 
     "MSEdgeHTM": ("msedge.exe", [r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe",
                                  r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"]),
     "FirefoxURL": ("firefox.exe", [r"%ProgramFiles%\Mozilla Firefox\firefox.exe"]),
+    "Opera": ("opera.exe", [r"%LocalAppData%\Programs\Opera\opera.exe",
+                            r"%LocalAppData%\Programs\Opera GX\opera.exe",
+                            r"%ProgramFiles%\Opera\opera.exe"]),
 }
 NAMES = {"chrome": "ChromeHTML", "google chrome": "ChromeHTML", "brave": "BraveHTML", "edge": "MSEdgeHTM",
-         "microsoft edge": "MSEdgeHTM", "firefox": "FirefoxURL"}
+         "microsoft edge": "MSEdgeHTM", "firefox": "FirefoxURL", "opera": "Opera", "opera gx": "Opera"}
 
 
 USER_DATA = {"chrome.exe": r"%LocalAppData%\Google\Chrome\User Data",
@@ -61,7 +64,7 @@ def _default_progid() -> str:
 
 
 def browser_exe(name: str = "") -> str | None:
-    """Full path of the named browser, or of the default browser when name is empty."""
+    """Full path of the named browser, or of the default browser when name is empty (with installed-browser fallback)."""
     progid = NAMES.get(name.strip().lower(), "") if name else _default_progid()
     for prefix, (exe, paths) in BROWSERS.items():
         if progid.startswith(prefix):
@@ -69,7 +72,18 @@ def browser_exe(name: str = "") -> str | None:
                 full = os.path.expandvars(p)
                 if os.path.isfile(full):
                     return full
-            return shutil.which(exe)
+            found = shutil.which(exe)
+            if found:
+                return found
+    if not name:                                         # unknown default ProgID: fall back to any installed browser
+        for _prefix, (exe, paths) in BROWSERS.items():
+            for p in paths:
+                full = os.path.expandvars(p)
+                if os.path.isfile(full):
+                    return full
+            found = shutil.which(exe)
+            if found:
+                return found
     return None
 
 
@@ -223,6 +237,13 @@ def open_tiled(count: int, urls: list[str] | None = None, browser: str = "", tim
     count = max(1, min(int(count), 9))
     exe_path = browser_exe(browser)
     if not exe_path:
+        if count == 1 and urls:
+            try:
+                import webbrowser
+                webbrowser.open(urls[0], new=2)
+                return {"status": "opened", "browser": "default", "windows": 1, "requested": 1, "layout": "1 x 1", "seconds": 0.1}
+            except Exception:
+                pass
         return {"status": "failed", "error": f"Couldn't find {'the ' + browser if browser else 'the default browser'} on this PC."}
     exe = os.path.basename(exe_path).lower()
     before = set(windows_of(exe))

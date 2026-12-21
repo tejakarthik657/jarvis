@@ -28,8 +28,10 @@ class OpenAICompatible:
 
     def _get(self) -> AsyncOpenAI:
         if self._client is None:
-            self._client = AsyncOpenAI(api_key=self._api_key, base_url=self._base_url, timeout=120,
-                                       max_retries=0 if self._low_usage else 2)
+            # Zero automatic retries on `compat` (Groq): avoids 9-33s silent sleeps on HTTP 429; agent.py falls back to fast model immediately.
+            retries = 0 if (self._low_usage or self.name == "compat") else 2
+            self._client = AsyncOpenAI(api_key=self._api_key, base_url=self._base_url, timeout=60,
+                                       max_retries=retries)
         return self._client
 
     def _messages(self, prompt: Prompt, system_extra: str = "") -> list[dict]:

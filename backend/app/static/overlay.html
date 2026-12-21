@@ -502,8 +502,7 @@ setInterval(() => {                                      // phone head ends quie
       muteLine(); status("Mic off after a quiet minute", "idle");
       try { LineBubble.collapse(); } catch { /* old app */ }
     } else if (!sleeping) {
-      sleeping = true; inFlow = false;
-      status(STANDBY_TEXT, "listening");
+      enterStandby();
     }
   }
 }, 5000);
@@ -568,7 +567,7 @@ async function toggleCall(byHand) {
   const epoch = ++micEpoch;
   micOn = true;
   if (IN_BUBBLE) lastExchange = Date.now();                // tapping the mic is intent enough: the first sentence needs no "Hey Friday"
-  if (byHand === true) { inFlow = true; sleeping = false; }     // unmuted by hand: ready immediately
+  if (byHand === true) { inFlow = true; sleeping = false; try { native()?.set_standby?.(false); } catch {} }
   tr("mic.on", { epoch, sleeping });
   micButton();
   if (!busy) status(sleeping ? STANDBY_TEXT : "Opening microphone…", "listening");
@@ -741,12 +740,35 @@ $("#keyboardForm").onsubmit = (event) => {
 
 // Only act on speech meant for Jarvis ("Hey Jarvis, Karthik here"), or a follow-up while awake.
 // Saying "Hey Jarvis, see you later" puts Jarvis back into silent standby sleep (no button/double-tap needed to wake again).
-let lastExchange = 0, inFlow = false, sleeping = true, mediaPlaying = false, mediaSince = 0;
-const STANDBY_TEXT = "Standby · “Hey Jarvis, Karthik here”";
+let lastExchange = 0, inFlow = false, sleeping = true, localWake = false, mediaPlaying = false, mediaSince = 0;
+const STANDBY_TEXT = "Standby · “Hey Jarvis”";
 const ACTIVATE_RE = /\b(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)\b[\s,.!?]*\b(?:karthik|karthick|kartik|karthic|carthik)\s+(?:here|is here|speaking)\b/iu;
 const SLEEP_RE = /\b(?:(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)[\s,.!?]*(?:see\s+(?:you|u)\s+later|bye|goodbye|good\s*night|go to sleep|sleep now|shut down|stop listening)|(?:see\s+(?:you|u)\s+later|bye|goodbye|good\s*night)[\s,.!?]*(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस))\b/iu;
 const WAKE_STRIP_RE = /^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo|a)?[\s,.!]*(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)[\s,.!?]*(?:(?:karthik|karthick|kartik|karthic|carthik)\s+(?:here|is here|speaking)[\s,.!?]*)?/iu;
 const WAKE_ONLY_RE = /^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo)?[\s,.!]*(?:jarvis|jarvise|jarvys|javis|jarves|జార్విస్|जार्विस)?[\s,.!?]*$/iu;
+function enterStandby(label) {
+  sleeping = true; inFlow = false; lastExchange = 0; mediaPlaying = false;
+  if (localWake) {
+    if (micOn) muteLine();
+    try { native()?.set_standby?.(true); } catch {}
+    status(label || (STANDBY_TEXT + " (offline)"), "idle");
+  } else {
+    status(label || STANDBY_TEXT, "listening");
+  }
+}
+window.setLocalWakeActive = (on) => {
+  localWake = Boolean(on);
+  tr("wake.local_mode", { active: localWake });
+  if (localWake && sleeping && !busy && !playback) enterStandby();
+};
+window.wakeFromLocal = () => {
+  if (paused) return;
+  tr("wake.local_hit", {});
+  sleeping = false; inFlow = true; lastExchange = Date.now();
+  try { native()?.set_standby?.(false); } catch {}
+  if (!micOn) void toggleCall(true);
+  status("Listening…", "listening");
+};
 // ---- wake phrase (same logic as web/src/wake.js; the speech recognizer spells the name many ways, so near-misses count) ----
 const WAKE_GREET = new Set(["hey", "hi", "hello", "ok", "okay", "yo", "hai", "hay", "హే", "హేయ్", "హాయ్", "ఓకే", "హలో", "हे", "हाय", "ओके"]);
 const WAKE_JARVIS = ["jarvis", "jarvise", "jarvys", "javis", "jarves", "జార్విస్", "जार्विस"];
@@ -859,15 +881,13 @@ async function runTurn(input, spoken) {
       if (!wakeReason(text) && wakeTail(text)) text = wakeTail(text);   // talk before "Hey Jarvis" is dropped, the command after it is kept
       // ---- Skydive/Freefall voice sleep ("Hey Jarvis, see you later") ----
       if (SLEEP_RE.test(text)) {
-        sleeping = true; inFlow = false; lastExchange = 0; mediaPlaying = false;
         if (turnTask) oldTasks.add(turnTask);
         turnTask = null;
         post("/api/v1/tasks/cancel-all", {}, { "X-Equal-Surface": "line" }, 3000).catch(() => {});
         const bye = "See you later, Karthik.";
-        status(STANDBY_TEXT, "idle");
         tr("voice.sleep", { text: text.slice(0, 40) });
         void speakReply(bye, language || "en-IN").then(() => {
-          if (sleeping && !busy && !playback) status(STANDBY_TEXT, "listening");
+          enterStandby();
         });
         return;
       }
@@ -1098,7 +1118,8 @@ window.pauseLine = () => {
 };
 window.resumeLine = () => {
   paused = false; sizeBar();
-  if (!IN_BUBBLE && !micOn) setTimeout(() => { if (!micOn && !paused) void toggleCall(false); }, 300);
+  if (!IN_BUBBLE && !micOn && !localWake) setTimeout(() => { if (!micOn && !paused && !localWake) void toggleCall(false); }, 300);
+  if (localWake && sleeping) { try { native()?.set_standby?.(true); } catch {} status(STANDBY_TEXT + " (offline)", "idle"); }
 };
 window.toggleTyping = () => {
   const open = $("#keyboardForm").hidden;
@@ -1173,9 +1194,15 @@ function connect() {
   ws.onclose = () => setTimeout(connect, 2500);
 }
 connect();
-// Zero-tap startup: enter silent standby mode automatically so "Hey Jarvis, Karthik here" works immediately
+// Zero-tap startup: prefer offline openWakeWord ('Hey Jarvis', 0 Sarvam credits in standby); fall back to WebView standby
 if (!IN_BUBBLE) {
-  setTimeout(() => { if (!micOn && !paused) void toggleCall(false); }, 700);
+  setTimeout(async () => {
+    try {
+      const ok = await native()?.wake_ready?.();
+      if (ok) { window.setLocalWakeActive(true); return; }
+    } catch {}
+    if (!micOn && !paused && !localWake) void toggleCall(false);
+  }, 1500);
 }
 </script>
 </body>

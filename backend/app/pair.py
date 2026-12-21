@@ -30,6 +30,8 @@ def _lan_ip() -> str:
 
 def base_url(request: Request) -> str:
     """The address another device should use to reach this server."""
+    if settings.public_base_url:
+        return settings.public_base_url.rstrip("/")
     host = request.headers.get("x-forwarded-host") or request.headers.get("host") or f"localhost:{settings.port}"
     proto = request.headers.get("x-forwarded-proto") or request.url.scheme
     name, _, port = host.partition(":")

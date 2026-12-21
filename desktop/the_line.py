@@ -90,6 +90,17 @@ class LineApi:
         self.orb = None                       # the round look: a native glowing circle (orb.py)
         self.style = "bar"
         self.head_shown = False
+        self.wake = None                      # optional offline 'Hey Jarvis' wake-word listener (wake_listener.py)
+
+    def set_standby(self, active: bool) -> bool:
+        """Tell the offline 'Hey Jarvis' listener whether to listen in standby (True) or yield to Sarvam STT (False)."""
+        if self.wake and self.wake.ready:
+            self.wake.set_standby(bool(active))
+            return True
+        return False
+
+    def wake_ready(self) -> bool:
+        return bool(self.wake and self.wake.ready)
 
     def move_by(self, dx: float, dy: float = 0) -> None:
         """Free drag anywhere on screen, kept fully visible."""
@@ -282,7 +293,7 @@ def main() -> None:
                                 on_top=True, transparent=False, background_color="#111216",   # dark-glass Skydive backdrop
                                 easy_drag=False, resizable=False, shadow=False, focus=True, min_size=(W, H_COLLAPSED))
     api.win = win
-    win.expose(api.move_by, api.resize_sections, api.open_link)
+    win.expose(api.move_by, api.resize_sections, api.open_link, api.set_standby, api.wake_ready)
     win.events.shown += lambda: _shape(win, api.sections)
     try:
         from orb import Orb
@@ -290,11 +301,28 @@ def main() -> None:
     except Exception as exc:                      # Pillow missing etc.: the bar still works, the round look falls back to it
         print("round look unavailable:", exc)
 
+    def on_local_wake() -> None:
+        if api.win and api.visible:
+            api.win.run_js("void window.wakeFromLocal?.()")
+
+    def start_wake() -> None:
+        try:
+            from wake_listener import WakeListener
+            wl = WakeListener(on_local_wake)
+            if wl.start():
+                api.wake = wl
+                time.sleep(0.8)
+                if api.win:
+                    api.win.run_js("void window.setLocalWakeActive?.(true)")
+        except Exception as exc:
+            print("offline wake init error:", exc)
+
     def started() -> None:
         _shape(win, api.sections)
         threading.Thread(target=_hotkey, args=(api,), daemon=True).start()
         threading.Thread(target=_presence, daemon=True).start()
         threading.Thread(target=_follow_visibility, args=(api,), daemon=True).start()
+        threading.Thread(target=start_wake, daemon=True).start()
 
     _allow_mic_for_line()
     webview.start(started, gui="edgechromium")

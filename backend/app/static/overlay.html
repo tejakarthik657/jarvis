@@ -496,10 +496,15 @@ let preroll = [], noiseFloor = 0.003, onset = 0;
 const FRAME_MS = 30;
 // Mic sensitivity, in the middle: not so low that room noise starts a capture (latency, junk to STT), not so high you must shout.
 let lastVoice = Date.now();
-setInterval(() => {                                      // an open mic never stays open on its own: off after a quiet minute and a half
+setInterval(() => {                                      // phone head ends quiet session; desktop bar drops into silent standby (still hears wake phrase!)
   if (micOn && !busy && !playback && !capture && Date.now() - lastVoice > (HEAD ? 45000 : 90000)) {
-    muteLine(); status("Mic off after a quiet minute", "idle");
-    if (HEAD) { try { LineBubble.collapse(); } catch { /* old app */ } }          // the floating head: a quiet session ends by itself
+    if (HEAD) {
+      muteLine(); status("Mic off after a quiet minute", "idle");
+      try { LineBubble.collapse(); } catch { /* old app */ }
+    } else if (!sleeping) {
+      sleeping = true; inFlow = false;
+      status(STANDBY_TEXT, "listening");
+    }
   }
 }, 5000);
 const MIN_LEVEL = 0.012, NOISE_MULT = 3.5, ONSET_MS = 120, MIN_SPEECH_MS = 260, END_SILENCE_MS = 600;
@@ -1091,7 +1096,10 @@ window.pauseLine = () => {
   playback?.stop();
   setKeyboard(false);
 };
-window.resumeLine = () => { paused = false; sizeBar(); };
+window.resumeLine = () => {
+  paused = false; sizeBar();
+  if (!IN_BUBBLE && !micOn) setTimeout(() => { if (!micOn && !paused) void toggleCall(false); }, 300);
+};
 window.toggleTyping = () => {
   const open = $("#keyboardForm").hidden;
   setKeyboard(open);

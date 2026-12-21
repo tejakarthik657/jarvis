@@ -29,7 +29,7 @@ ALIASES = {                       # spoken name -> words in the Start-menu name
 }
 FOLDERS = {"downloads": "Downloads", "documents": "Documents", "desktop": "Desktop", "pictures": "Pictures",
            "videos": "Videos", "music": "Music"}
-_OPEN = re.compile(r"^\s*(?:hey\s+line[,\s]+)?(?:please\s+|can you\s+|could you\s+)?(?:open|launch|start|run|bring up)\s+"
+_OPEN = re.compile(r"^\s*(?:hey\s+(?:jarvis|jarvise)[,\s]+)?(?:please\s+|can you\s+|could you\s+)?(?:open|launch|start|run|bring up)\s+"
                    r"(?:up\s+)?(?:the\s+|my\s+|a\s+)?(.+?)(?:\s+(?:app|application|program|folder))?"
                    r"(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(?:pc|laptop|computer|desktop|windows))?\s*(?:please)?[.!]?\s*$", re.I)
 _NOT_AN_APP = re.compile(r"\b(?:and|then|search|play|video|song|tab|browsers?|windows|side by side|website|site|link|"

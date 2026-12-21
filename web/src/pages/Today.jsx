@@ -61,7 +61,7 @@ export default function Today() {
           {reminders.map((r) => (
             <div className="evt" key={r.id}>
               <time>{fmtTime(new Date(r.when).getTime() / 1000)}</time>
-              <div><strong>{r.title}</strong><small>{r.kind === "task" ? "Line does it" : "Reminder"}{r.repeat ? ` · ${r.repeat}` : ""}</small></div>
+              <div><strong>{r.title}</strong><small>{r.kind === "task" ? "Jarvis does it" : "Reminder"}{r.repeat ? ` · ${r.repeat}` : ""}</small></div>
             </div>
           ))}
         </Card>

@@ -1,72 +1,73 @@
-<p align="center"><img src="docs/media/line-logo-circle.png" alt="Line" width="110"></p>
+# Jarvis: say it, your PC does it
 
-# Line Agent: say it, your PC does it
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"></a> <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%2B%20Android-blue.svg" alt="Windows and Android"> <img src="https://img.shields.io/badge/LLM-Groq%20%7C%20OpenAI--compatible-orange.svg" alt="Groq and OpenAI-compatible"></p>
 
-<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"></a> <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%2B%20Android-blue.svg" alt="Windows and Android"> <img src="https://img.shields.io/badge/open%20source-yes-black.svg" alt="Open source"></p>
+**Jarvis is a voice-first, Skydive-style personal agent for your Windows PC and Android phone.** Say *"Hey Jarvis, open YouTube, GitHub and Maps, and open the calculator"* and the windows open and arrange themselves in quarters in about two seconds. It runs on your own machine, works with the apps you are already signed in to, and asks before it sends or pays for anything.
 
-**Line is an open-source, Skydive-style voice agent for your Windows PC and your Android phone** (an alternative to ChatGPT Skydive, which is macOS only). Say *"Hey Line, open YouTube, GitHub and Maps, and open the calculator"* and the windows open and arrange themselves in quarters in about two seconds. It runs on your own machine, works with the apps you are already signed in to, and asks before it sends or pays for anything.
+> **Attribution:** Jarvis is built on top of the open-source [Line](https://github.com/PHANTOMTONYT/line) project (MIT License, Copyright © 2026 Suggala Sai Preetham) and customized/extended here with Jarvis branding, `"Hey Jarvis"` wake word, and **Groq** as the default LLM provider. The original MIT license is preserved in [LICENSE](LICENSE).
 
-<p align="center"><img src="docs/media/hero.gif" alt="Line opening YouTube, Premiere Pro and a calculator from one sentence" width="100%"></p>
-
-<p align="center">
-<a href="docs/media/line-motion.mp4"><b>Watch: Line in 25 seconds (animation)</b></a><br>
-<a href="docs/media/line-demo-youtube-premiere-calculator.mp4"><b>Watch: play a video, edit, calculate (15 s)</b></a> &nbsp;·&nbsp;
-<a href="docs/media/line-demo-calculator-first.mp4"><b>Watch: calculator first, then the rest (15 s)</b></a>
-</p>
-
-## Install in one step
-
-**Let your coding agent do it** (Claude Code, Codex, Cursor, any agent that can run commands). Paste this:
-
-> Clone https://github.com/PHANTOMTONYT/line and follow the section "If you are a coding agent asked to install Line" in AGENTS.md. Ask me for any key you need, never print keys, and tell me when Line is running.
-
-**Or do it yourself** (Windows 10/11, Python 3.11+):
+## Quick Start (Windows 10/11, Python 3.11+)
 
 ```bat
-git clone https://github.com/PHANTOMTONYT/line
-cd line
+git clone https://github.com/tejakarthik657/jarvis.git
+cd jarvis
 install.bat
 ```
 
-It builds the environments, creates your settings file, puts a **Line** icon on your Desktop and starts Line. After that, double-click **Line** on the Desktop. You will see a small bar at the top right of your screen (or a round glowing orb, if you pick that in the app).
+It creates the Python environments, copies `.env.example` to `.env`, builds the web app (if Node.js is installed), adds a **Jarvis** shortcut on your Desktop, and starts Jarvis.
 
-## What to say
+You can also run the backend and web app manually:
+
+```bat
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+copy ..\.env.example ..\.env
+.venv\Scripts\python -m app.main
+```
+
+In a second terminal (optional, for the full web UI at `http://localhost:8080/app2/`):
+
+```bat
+cd web
+npm install
+npm run build
+```
+
+## Configure Groq API Key (Default LLM)
+
+Jarvis is preconfigured to use **Groq** (OpenAI-compatible) via `LLM_PROVIDERS=compat,openai,bedrock`:
+
+- **Option 1 — Inside the app (recommended):** Open **You → API keys** (`http://localhost:8080/app2/#you`). **Groq** is selected by default: paste your key from [console.groq.com/keys](https://console.groq.com/keys), pick your models (`llama-3.3-70b-versatile` / `llama-3.1-8b-instant`), and click **Save & test**. Keys are stored locally in `backend/data/keys.json` (gitignored).
+- **Option 2 — Via `.env`:** Copy `.env.example` to `.env` and fill in `COMPAT_API_KEY`. Never commit `.env`.
+
+| Key | Purpose | Where to get it |
+|---|---|---|
+| `COMPAT_API_KEY` (Groq) | Open-ended requests, tool calling, agent team, memory questions | [console.groq.com/keys](https://console.groq.com/keys) |
+| `SARVAM_API_KEY` *(optional)* | Voice STT/TTS in Telugu, Hindi, and English | [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
+| `TAVILY_API_KEY` *(optional)* | Web and news search with sources | [app.tavily.com](https://app.tavily.com) |
+| `OPENAI_API_KEY` *(optional)* | Fallback LLM / push-to-talk voice | [platform.openai.com](https://platform.openai.com/api-keys) |
+
+With **no keys**, rule-based desktop commands (opening apps, tiling windows, calculator) still work instantly.
+
+## What to Say
 
 | Say | What happens |
 |---|---|
-| *Hey Line, open YouTube, GitHub and Maps* | three windows open and tile into quarters |
+| *Hey Jarvis, open YouTube, GitHub and Maps* | three windows open and tile into quarters |
 | *open the calculator and search 30 plus 44* | the calculator opens and types it: **74** |
 | *open 4 browsers, top left YouTube, top right GitHub, bottom left ChatGPT, bottom right Instagram* | four windows in exact quarters, each with its page |
-| *move YouTube to the top right* | that window moves there (the one already there swaps places) |
-| *open Premiere Pro* / *open CapCut* / *open camera* | opens the installed app, not a website |
+| *move YouTube to the top right* | that window moves there (swapping if occupied) |
+| *open Premiere Pro* / *open CapCut* / *open camera* | opens the installed app |
 | *search pizza on Maps* / *play lo-fi on YouTube* | opens the results |
-| *open Zomato on my phone* | the same sentence can reach your Android phone |
+| *open Zomato on my phone* | routes the command to your paired Android phone |
 
-Chain as many as you like in one breath: *"open YouTube, GitHub and Maps, open the calculator and search 30 plus 44, and open Zomato on my phone."* These commands are handled by plain rules, with no model call, so they take 2 to 4 seconds in total. Anything more open-ended ("summarise my mail", "remind me at 6") goes to the language model.
+## Privacy & Safety
 
-## Add your keys (inside the app)
+- Runs locally on your own devices — no cloud VM logins required.
+- Sending messages, emails, or payments always waits for your explicit **Yes** (enforced in code).
+- Secrets stay in `.env` or `backend/data/keys.json` (both gitignored) and are never committed.
 
-Line works the moment it starts, but it needs your own API keys for the parts that think and talk. **You paste them in the app, not in a file:** open Line, go to **You → API keys** (the installer opens it for you; direct link `http://localhost:8080/app2/#you`).
+## License
 
-1. Pick the **type** from the drop-down: OpenAI, Sarvam, Tavily, Gmail or Google Calendar. Or choose **＋ Add your own type** to connect any OpenAI-compatible model server (OpenRouter, Groq, vLLM, LM Studio) by name, base URL, model and key, or to save any other API key under a name.
-2. Paste the key and press **Save & test**. Line checks it with the provider, tells you if it is wrong or expired, saves it on this computer only (`backend/data/keys.json`, never committed) and starts using it at once, with no restart.
-
-| Type | Gives you | Get it |
-|---|---|---|
-| OpenAI | open-ended requests, the agent team, memory, research, the browser agent | platform.openai.com/api-keys |
-| Sarvam | talking to Line: speech to text and text to speech in Telugu, Hindi and English ("Hey Line") | dashboard.sarvam.ai |
-| Tavily | web and news search with sources | app.tavily.com |
-| Gmail app password, Calendar address | mail and calendar (optional) | shown in the app |
-| Your own type | any OpenAI-compatible model server, or any named key | your provider |
-
-The list under the form re-checks the keys you already have, so an expired one shows in red. With no keys Line still opens, tiles and moves your apps, because those commands are plain rules.
-
-## Privacy and safety
-
-Line works on the devices you already own, so there is nothing to log in to again and your data stays on your machine and your own server. Anything that sends a message or moves money waits for your explicit Yes; silence cancels. Keys live only on your computer (`backend/data/keys.json` or `.env`), never in git, and the Setup page only accepts changes from your own machine.
-
-## More
-
-Questions about Skydive alternatives on Windows, speed, privacy and keys are answered in the [FAQ](docs/FAQ.md). Licensed under the [MIT License](LICENSE): use it, change it, ship it.
-
-The full overview, architecture and developer notes are in [docs/OVERVIEW.md](docs/OVERVIEW.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Windows 11 is the supported PC; the Android app is optional.
+MIT License — see [LICENSE](LICENSE). Originally based on [PHANTOMTONYT/line](https://github.com/PHANTOMTONYT/line).

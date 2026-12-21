@@ -36,7 +36,7 @@ export default function App() {
   return (
     <div className="app">
       <nav className="side">
-        <div className="brand">Line</div>
+        <div className="brand">Jarvis</div>
         <button className={`nav ${view === "talk" ? "on" : ""}`} onClick={() => go("talk")}>Talk</button>
         {LINKS.filter(([, v]) => !(phone && DEV_ONLY.has(v))).map(([l, v]) => (
           <button key={v} className={`nav ${view === v ? "on" : ""}`} onClick={() => go(v)}>

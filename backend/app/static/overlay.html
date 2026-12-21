@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Line bar</title>
+<title>Jarvis bar</title>
 <style>
 :root { color-scheme: light; font: 14px "Segoe UI", sans-serif; color: #0a0a0a; }
 [hidden] { display: none !important; }
@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </head>
 <body>
 <div id="pill" title="Drag to move">
-  <button type="button" id="target" title="Where Line acts: click to switch between PC and Phone" aria-label="Act on PC or phone"><i class="tdot"></i><span id="targetName">PC</span></button>
+  <button type="button" id="target" title="Where Jarvis acts: click to switch between PC and Phone" aria-label="Act on PC or phone"><i class="tdot"></i><span id="targetName">PC</span></button>
   <canvas id="thread" width="156" height="56" aria-hidden="true"></canvas>
   <span id="stepMark" hidden><i class="light running"></i><img class="logo" alt="" hidden></span>
   <div id="status" role="status">Mic muted</div>
@@ -92,11 +92,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <button type="button" class="icon" id="keyboard" aria-label="Type a message" aria-expanded="false" aria-controls="keyboardForm" title="Type a message">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h2m2 0h2m2 0h2m2 0h1M6 12h2m2 0h2m2 0h2m2 0h1M8 16h8"/></svg>
   </button>
-  <button type="button" class="icon" id="hideLine" aria-label="Hide Line bar" title="Hide Line bar">×</button>
+  <button type="button" class="icon" id="hideLine" aria-label="Hide Jarvis bar" title="Hide Jarvis bar">×</button>
 </div>
 <div id="ask" role="alertdialog" aria-live="assertive" hidden></div>
 <form id="keyboardForm" hidden>
-  <input id="message" aria-label="Message to Line" placeholder="Type a message · Enter to send" autocomplete="off" maxlength="4000" required>
+  <input id="message" aria-label="Message to Jarvis" placeholder="Type a message · Enter to send" autocomplete="off" maxlength="4000" required>
 </form>
 <section id="answer" aria-label="Answer" aria-live="polite" hidden></section>
 <section id="work" aria-label="Task progress" aria-live="polite" hidden><div id="agentLoad" hidden></div><div id="stepRows"></div><div id="jobRows"></div></section>
@@ -131,10 +131,10 @@ async function api(path, options = {}, timeout = 15000) {
     if (error.name !== "TypeError") throw error;           // "Failed to fetch": the backend was down for a moment (restart)
     tr("net.retry", { path: path.split("?")[0], message: error.message });
     if (!path.includes("/client-log")) status("Reconnecting…", "thinking");
-    if (!(await backendBack())) throw new Error("Line isn't running. Start it and try again.");
+    if (!(await backendBack())) throw new Error("Jarvis isn't running. Start it and try again.");
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(timeout), headers: { ...headers, ...options.headers } });
   }
-  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || "Line request failed");
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || "Jarvis request failed");
   return response;
 }
 // ---- trace: every stage is logged (page console, window.__trace, backend log + data/client.log) so "stuck" is explainable ----
@@ -280,7 +280,7 @@ function renderJobs() {
     row.className = "work-item";
     const title = document.createElement("span");
     title.className = "work-title";
-    title.textContent = job.instruction || "Line task";
+    title.textContent = job.instruction || "Jarvis task";
     const detail = document.createElement("span");
     detail.className = "work-detail";
     detail.textContent = job.spoken || job.error || ({
@@ -727,15 +727,13 @@ $("#keyboardForm").onsubmit = (event) => {
   runTurn(text, false);
 };
 
-// Only act on speech meant for Line ("Hey Friday, ..."), or a follow-up shortly after it answered. A script you are
+// Only act on speech meant for Jarvis ("Hey Jarvis, ..."), or a follow-up shortly after it answered. A script you are
 // recording or a conversation in the room is ignored and never saved.
-let lastExchange = 0, inFlow = false, mediaPlaying = false, mediaSince = 0;   // mediaPlaying: Line just started a video or song          // after the first "Hey Line" the conversation flows: no wake word until you mute
+let lastExchange = 0, inFlow = false, mediaPlaying = false, mediaSince = 0;   // mediaPlaying: Line just started a video or song          // after the first "Hey Jarvis" the conversation flows: no wake word until you mute
 // ---- wake phrase (same logic as web/src/wake.js; the speech recognizer spells the name many ways, so near-misses count) ----
 const WAKE_GREET = new Set(["hey", "hi", "hello", "ok", "okay", "yo", "hai", "hay", "హే", "హేయ్", "హాయ్", "ఓకే", "హలో", "हे", "हाय", "ओके"]);
-const WAKE_FRIDAY = ["friday", "ఫ్రైడే", "ఫ్రైడె", "ఫ్రైడా", "फ्राइडे", "फ्राईडे", "फ्रायडे"];
-const WAKE_LINE = ["line", "lion", "lyne", "లైన్", "లయిన్", "लाइन", "लायन"];
-// Everyday words one letter from "line": "okay, fine" from a video or the room must not wake Line (18 Dec)
-const NOT_LINE = new Set(["fine", "mine", "nine", "wine", "dine", "pine", "five", "like", "life", "live", "lie", "lane", "lone"]);
+const WAKE_JARVIS = ["jarvis", "jarvise", "jarvys", "javis", "jarves", "జార్విస్", "जार्विस"];
+const NOT_WAKE = new Set(["service", "services", "harvest", "java", "paris", "davis", "harris"]);
 
 function wakeDistance(a, b) {
   const x = [...a], y = [...b];
@@ -747,7 +745,7 @@ function wakeDistance(a, b) {
   }
   return prev[y.length];
 }
-const wakeNear = (word, names) => !NOT_LINE.has(word) && names.some((n) => wakeDistance(word, n) <= (n.length >= 6 ? 2 : 1));
+const wakeNear = (word, names) => !NOT_WAKE.has(word) && names.some((n) => wakeDistance(word, n) <= (n.length >= 6 ? 2 : 1));
 
 function wakeReason(text) {
   const raw = (text || "").trim().toLowerCase();
@@ -756,31 +754,24 @@ function wakeReason(text) {
   const greeted = WAKE_GREET.has(words[0]);
   const at = greeted ? 1 : 0;
   const w1 = words[at] || "", w12 = (words[at] || "") + (words[at + 1] || "");
-  const commaAfterName = new RegExp(`^\\s*(?:\\S+[\\s,.!-]+)?${(words[at] || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*,`, "u").test(raw);
-  // The recognizer often writes a spoken "Hey Line" as "A line." Count it only with the stop or comma straight after,
-  // so "a line of code" never wakes Line.
-  if (words[0] === "a" && wakeNear(words[1] || "", WAKE_LINE) && /^\s*a\s+\S+?\s*[.,!]/u.test(raw)) return "greeting + name";
-  if (/^(?:hey|hi|hai|hay|ok|okay)(?:line|lyne|lain|lion)$/u.test(words[0])) return "greeting + name";   // "Heyline," as one word (18 Dec)
-  if (w1 === "fridays") return "";                               // "Fridays" is the day of the week, not the name
-  if (wakeNear(w1, WAKE_FRIDAY) || wakeNear(w12, WAKE_FRIDAY)) return greeted ? "greeting + name" : "name first";
-  if (wakeNear(w1, WAKE_LINE) || wakeNear(w12, WAKE_LINE)) return greeted || commaAfterName ? "greeting + name" : "";
+  if (/^(?:hey|hi|hai|hay|ok|okay)(?:jarvis|jarvise|jarvys|javis)$/u.test(words[0])) return "greeting + name";
+  if (wakeNear(w1, WAKE_JARVIS) || wakeNear(w12, WAKE_JARVIS)) return greeted ? "greeting + name" : "name first";
   return "";
 }
 
-// "Hey Line" / "Hi Line" / "OK Line" (or Friday) anywhere in the sentence: returns the words from the wake phrase on, else ""
+// "Hey Jarvis" / "Hi Jarvis" / "OK Jarvis" anywhere in the sentence: returns the words from the wake phrase on, else ""
 function wakeTail(text) {
-  // "hey fine" is how the recognizer sometimes writes "Hey Line"; "okay fine" is just talk, so fine only after hey/hi
-  const m = /(?:^|[\s,.!?])((?:(?:hey|hi|hai|hay|hello|ok|okay|yo)[\s,.!]*(?:line|lyne|lain|lion|friday)|(?:hey|hi|hai|hay)[\s,.!]*fine)\b)/iu.exec(text || "");
+  const m = /(?:^|[\s,.!?])((?:hey|hi|hai|hay|hello|ok|okay|yo)[\s,.!]*(?:jarvis|jarvise|jarvys|javis|jarves)\b)/iu.exec(text || "");
   return m ? text.slice(m.index + m[0].indexOf(m[1])) : "";
 }
-// In listening mode only commands and questions go to Line; talking (a script, a chat in the room) is ignored.
+// In listening mode only commands and questions go to Jarvis; talking (a script, a chat in the room) is ignored.
 const CMD_WORDS = new Set(("operate compute multiply divide subtract route navigate directions open close play pause resume stop search find look move put place snap show go take scroll click tap type send write email mail " +
   "message call remind set add schedule cancel delete remove read tell what what's whats who why how when where which is are can could would will " +
   "do does maximize maximise minimize minimise make start launch bring switch turn summarize summarise translate calculate check give get create " +
   "draft reply answer yes no yeah yep nope mute unmute skip back select choose pick first second third fourth last zoom full fullscreen " +
   "remember note save copy paste refresh reload sort list buy order book compare explain " +
   "again more next previous new forward up down").split(" "));
-const FILLER = /^(?:(?:ok|okay|so|now|and|then|please|um|uh|hmm|yeah|alright|all right|right|next|also|just|line|hey line|hi line|great|nice|cool|good|perfect|awesome|super|wow|oh|ah|fine|thanks|thank you|done|got it)[\s,.!]+)+/iu;
+const FILLER = /^(?:(?:ok|okay|so|now|and|then|please|um|uh|hmm|yeah|alright|all right|right|next|also|just|jarvis|hey jarvis|hi jarvis|great|nice|cool|good|perfect|awesome|super|wow|oh|ah|fine|thanks|thank you|done|got it)[\s,.!]+)+/iu;
 function looksLikeCommand(text) {
   const t = (text || "").trim().toLowerCase();
   if (!t) return false;
@@ -852,13 +843,13 @@ async function runTurn(input, spoken) {
       if (mediaPlaying && (wakeReason(text) || wakeTail(text))) {        // a video is playing: its speech runs on after yours,
         const body = text.replace(/^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo|a)?[\s,.!]*(?:line|lyne|lain|lion|friday)[\s,.!?]*/iu, "");
         const first = (body.match(/^.*?[.?!](?=\s|$)/u) || [body])[0];  // so only your first sentence after "Hey Line" counts
-        if (first && first !== body) { tr("media.trim", { kept: first.slice(0, 40) }); text = "Hey Line, " + first; }
+        if (first && first !== body) { tr("media.trim", { kept: first.slice(0, 40) }); text = "Hey Jarvis, " + first; }
       }
       if (!addressed(text)) {                                // not meant for Line: ignored, nothing saved, and you are told why
         tr("wake.ignored", { text: text.slice(0, 40), reason: "no wake phrase and no recent answer to follow up on" });
-        status("Heard “" + clip(text, 30) + "” · say “Hey Line” first", micOn ? "listening" : "idle");
+        status("Heard “" + clip(text, 30) + "” · say “Hey Jarvis” first", micOn ? "listening" : "idle");
         clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => { if (!busy && !playback && !asking) status(micOn ? "Listening for “Hey Line”…" : "Mic muted", micOn ? "listening" : "idle"); }, 4000);
+        settleTimer = setTimeout(() => { if (!busy && !playback && !asking) status(micOn ? "Listening for “Hey Jarvis”…" : "Mic muted", micOn ? "listening" : "idle"); }, 4000);
         return;
       }
       if (!text.replace(/^[\s,.!?]*(?:hey|hi|hai|hay|hello|ok|okay|yo)?[\s,.!]*(?:line|lyne|lain|lion|friday)?[\s,.!?]*$/iu, "")) {

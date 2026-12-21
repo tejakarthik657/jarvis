@@ -10,12 +10,12 @@ if (-not (Test-Path $pythonw)) { throw "Missing $pythonw. Create desktop\.venv f
 $shell = New-Object -ComObject WScript.Shell
 $places = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) ''))
 foreach ($dir in $places) {
-    $lnk = $shell.CreateShortcut((Join-Path $dir 'Line.lnk'))
+    $lnk = $shell.CreateShortcut((Join-Path $dir 'Jarvis.lnk'))
     $lnk.TargetPath = $pythonw
     $lnk.Arguments = '"' + $launcher + '"'
     $lnk.WorkingDirectory = $root
     $lnk.IconLocation = "$icon,0"
-    $lnk.Description = 'Line: your private agent on every device'
+    $lnk.Description = 'Jarvis: your private agent on every device'
     $lnk.Save()
-    Write-Output "made $(Join-Path $dir 'Line.lnk')"
+    Write-Output "made $(Join-Path $dir 'Jarvis.lnk')"
 }

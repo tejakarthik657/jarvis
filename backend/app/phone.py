@@ -34,7 +34,7 @@ async def command(op: str, args: dict | None = None, *, task_id: str | None = No
     if devices.pc_only():
         raise PhoneUnavailable(devices.PC_ONLY_MESSAGE)
     if not status()["online"]:
-        raise PhoneUnavailable("Your phone isn't connected — open Line on the phone and turn on 'Phone hands'.")
+        raise PhoneUnavailable("Your phone isn't connected — open Jarvis on the phone and turn on 'Phone hands'.")
     cmd_id = db.new_id("cmd")
     fut: asyncio.Future = asyncio.get_running_loop().create_future()
     _waiting[cmd_id] = fut

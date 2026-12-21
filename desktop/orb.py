@@ -165,7 +165,7 @@ class Orb:
         x = work.right - self.px + round(self.px * 0.2) - gap                          # the disc's edge sits `gap` from the corner
         y = work.top + round(58 * scale)                                              # just under title bars: never over the close button
         self._pos = [x, y]
-        self.hwnd = user32.CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, "LineOrb", "Line orb",
+        self.hwnd = user32.CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, "LineOrb", "Jarvis orb",
                                            WS_POPUP, x, y, self.px, self.px, None, None, hinst, None)
         self._dc = gdi32.CreateCompatibleDC(None)
         bmi = BITMAPINFOHEADER(biSize=ctypes.sizeof(BITMAPINFOHEADER), biWidth=self.px, biHeight=-self.px, biPlanes=1, biBitCount=32)

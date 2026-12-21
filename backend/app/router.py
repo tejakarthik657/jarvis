@@ -42,7 +42,7 @@ def _friendly(exc: Exception) -> str:
         from .llm import llm
         if not llm.active():                         # no key at all: say so plainly instead of a stack-trace name
             return ("No language model is connected, so I can only do simple commands here (greetings, open a site, reminders). "
-                    "Open You, then API keys, in Line and paste your OpenAI key to enable the full agent.")
+                    "Open You, then API keys, in Jarvis and paste your Groq (or OpenAI-compatible) key to enable the full agent.")
     except Exception:
         pass
     if isinstance(exc, (socket.gaierror, ConnectionError, TimeoutError)) or name in ("ConnectError", "APIConnectionError", "ReadTimeout"):
@@ -342,7 +342,7 @@ async def _handle(text: str, *, device: str, source: str, language: str | None, 
         desktop_urls.extend(await asyncio.gather(*desktop_media))
     if desktop_urls:
         bus.publish("desktop.handoff", {"urls": desktop_urls, "device": device,
-                                        "reason": "Line bar launches links in the PC's browser."},
+                                        "reason": "Jarvis bar launches links in the PC's browser."},
                     actor="router", session_id=session_id)
     return {"understood": u, "reply": " ".join(r for r in replies if r).strip(), "task_ids": task_ids,
             "plan_task": plan_task, "desktop_urls": desktop_urls}

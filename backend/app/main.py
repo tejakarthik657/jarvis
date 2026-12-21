@@ -103,7 +103,7 @@ async def lifespan(app: FastAPI):
         await browser_runtime.shutdown()
 
 
-app = FastAPI(title="Line", version="1.0", lifespan=lifespan)
+app = FastAPI(title="Jarvis", version="1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 try:  # MCP tools (FastMCP) in-process, so they share memory, the supervisor and the phone bridge
@@ -179,7 +179,7 @@ def line_state(request: Request):
 @app.post(f"{API}/line/heartbeat", dependencies=[Depends(auth)])
 async def line_heartbeat(request: Request):
     if not (line_local(request) or line_remote()):
-        raise HTTPException(403, "Line bar runs on this computer.")
+        raise HTTPException(403, "Jarvis bar runs on this computer.")
     return {"visible": line.heartbeat(), "style": line.style(), "commands": line.take_commands()}
 
 
@@ -189,7 +189,7 @@ async def line_visibility(request: Request, body: LineVisibility):
     local = line_local(request) and line.available()
     allowed_origins = {str(request.base_url).rstrip("/"), settings.public_base_url.rstrip("/")} - {""}
     if not (local or line_remote()) or (origin and origin not in allowed_origins):
-        raise HTTPException(403, "Line bar must be controlled from your Line app.")
+        raise HTTPException(403, "Jarvis bar must be controlled from your Jarvis app.")
     if body.style is not None:
         line.set_style(body.style)
         bus.publish("line.style", {"style": line.style()}, actor="desktop")
@@ -198,14 +198,14 @@ async def line_visibility(request: Request, body: LineVisibility):
     if body.visible is None:
         raise HTTPException(422, "Send visible or style.")
     if body.visible and not local and not line.running():
-        raise HTTPException(409, "Start Line bar on your Windows desktop and connect it to this server.")
+        raise HTTPException(409, "Start Jarvis bar on your Windows desktop and connect it to this server.")
     from . import embeddings
     if embeddings.live():
         raise HTTPException(409, "A call is in progress. Finish it before switching.")
     try:
         line.set_visible(body.visible, launch_local=local)
     except OSError as exc:
-        raise HTTPException(503, "Line bar couldn't start.") from exc
+        raise HTTPException(503, "Jarvis bar couldn't start.") from exc
     bus.publish("line.visibility", {"visible": body.visible}, actor="desktop")
     return {"available": True, "visible": body.visible, "style": line.style()}
 
@@ -811,7 +811,7 @@ def knowledge_export():
     from . import knowledge
     knowledge.init()
     m = knowledge.user_model()
-    out = ["# What Line knows about you", "", "## You", "", "```json", json.dumps(m, ensure_ascii=False, indent=1), "```", ""]
+    out = ["# What Jarvis knows about you", "", "## You", "", "```json", json.dumps(m, ensure_ascii=False, indent=1), "```", ""]
     out += ["## Pending, most important first", ""] + [f"- {x['title']} — {', '.join(x['why']) or 'normal'}"
                                                      for x in knowledge.prioritized(None)] + [""]
     rel = db.query("SELECT * FROM relations WHERE invalid_at IS NULL ORDER BY created_at")
@@ -1152,9 +1152,9 @@ def keys_guard(request: Request) -> None:
     origin = request.headers.get("origin")
     allowed = {str(request.base_url).rstrip("/"), settings.public_base_url.rstrip("/")} - {""}
     if origin and origin not in allowed:
-        raise HTTPException(403, "Keys can only be changed from your own Line pages.")
+        raise HTTPException(403, "Keys can only be changed from your own Jarvis pages.")
     if not settings.app_token and not line_local(request):
-        raise HTTPException(403, "Keys can only be changed on the computer that runs Line.")
+        raise HTTPException(403, "Keys can only be changed on the computer that runs Jarvis.")
 
 
 class KeyBody(BaseModel):
@@ -1366,7 +1366,7 @@ def _loop_watchdog(loop) -> None:
         path = settings.data_dir / f"hang-{_time.strftime('%Y%m%d-%H%M%S')}.txt"
         try:
             with open(path, "w", encoding="utf-8") as f:
-                f.write("Line's main loop did not answer for 10 s. Stacks of every thread:\n\n")
+                f.write("Jarvis's main loop did not answer for 10 s. Stacks of every thread:\n\n")
                 faulthandler.dump_traceback(file=f, all_threads=True)
         except OSError:
             pass

@@ -27,8 +27,8 @@ def capabilities() -> list[dict]:
          "options": [
              _opt("openai", "OpenAI API", "api", "openai" in llm_active, "in use and tested" if "openai" in llm_active else "needs OPENAI_API_KEY", "LLM_PROVIDERS, OPENAI_API_KEY"),
              _opt("bedrock", "AWS Bedrock", "api", "bedrock" in llm_active, "available if configured", "LLM_PROVIDERS, AWS keys"),
-             _opt("compat", "Self-hosted (vLLM or any OpenAI-compatible server, for example Qwen)", "self-hosted", "compat" in llm_active,
-                  "ready: set COMPAT_BASE_URL; not run here (no GPU in the account)" if "compat" not in llm_active else "connected", "LLM_PROVIDERS=compat, COMPAT_BASE_URL"),
+             _opt("compat", "OpenAI-compatible API / self-hosted (Groq, OpenRouter, vLLM, LM Studio…)", "api", "compat" in llm_active,
+                  "ready: set COMPAT_BASE_URL (e.g. Groq) or add in You > API keys" if "compat" not in llm_active else f"connected ({settings.compat_smart_model or 'compat'})", "LLM_PROVIDERS=compat, COMPAT_BASE_URL"),
          ]},
         {"id": "stt", "name": "Speech to text", "where": "backend", "current": settings.voice_provider if (voice_sarvam or voice_openai) else "none",
          "options": [
@@ -64,8 +64,8 @@ def capabilities() -> list[dict]:
          ]},
         {"id": "access_phone", "name": "Phone control (accessibility)", "where": "mobile", "current": "Android accessibility service",
          "options": [
-             _opt("hands", "Line Phone hands (Android accessibility service)", "self-hosted", hands,
-                  "on and connected" if hands else "turn on in Settings > Accessibility > Line; offline now" if not phone.status().get("online") else "phone online, accessibility off", ""),
+             _opt("hands", "Jarvis Phone hands (Android accessibility service)", "self-hosted", hands,
+                  "on and connected" if hands else "turn on in Settings > Accessibility > Jarvis; offline now" if not phone.status().get("online") else "phone online, accessibility off", ""),
          ]},
         _pc_control(),
     ]

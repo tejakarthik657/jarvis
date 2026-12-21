@@ -17,7 +17,7 @@ MAX_LEN = 300
 _SENTENCE = {
     "name": "The user's name is {v}.",
     "call_me": "The user likes to be called {v}.",
-    "city": "The user lives in {v} (they told Line this themselves).",
+    "city": "The user lives in {v} (they told Jarvis this themselves).",
     "work": "The user's work: {v}.",
     "about": "About the user, in their own words: {v}",
 }

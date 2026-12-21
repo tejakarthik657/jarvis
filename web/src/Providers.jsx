@@ -56,7 +56,7 @@ export function MemoryUpdates({ onDone }) {
     const when = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T02:00`;
     try {
       await api("/api/v1/schedules", { method: "POST", body: JSON.stringify({ instruction: "update my memory", title: "Update my memory", when_iso: when, repeat: "daily" }) });
-      setNote("Scheduled: Line will update your memory every night at 2:00 (see Activity).");
+      setNote("Scheduled: Jarvis will update your memory every night at 2:00 (see Activity).");
     } catch (e) { setNote("Couldn't schedule: " + e.message); }
     setBusy("");
   };

@@ -87,7 +87,7 @@ def update_profile(name: str = "", call_me: str = "", city: str = "", work: str 
     from . import profile
     given = {k: v for k, v in {"name": name, "call_me": call_me, "city": city, "work": work, "about": about}.items() if (v or "").strip()}
     if not given:
-        return _j({"error": "Nothing to save. Ask the user what they would like Line to know."})
+        return _j({"error": "Nothing to save. Ask the user what they would like Jarvis to know."})
     return _j({"saved": profile.save(given, source="user")})
 
 
@@ -484,7 +484,7 @@ async def open_windows_side_by_side(count: int, urls: list[str] | None = None, b
     import asyncio
     from . import windows_layout
     if not windows_layout.available():
-        return _j({"status": "failed", "error": "Arranging windows needs Line running on the user's Windows PC."})
+        return _j({"status": "failed", "error": "Arranging windows needs Jarvis running on the user's Windows PC."})
     clean = [u if u.startswith(("http://", "https://")) else f"https://{u}" for u in (urls or []) if u and u.strip()]
     return _j(await asyncio.to_thread(windows_layout.open_tiled, count, clean, browser))
 
@@ -497,7 +497,7 @@ async def arrange_windows(app: str = "", count: int = 0) -> str:
     import asyncio
     from . import windows_layout
     if not windows_layout.available():
-        return _j({"status": "failed", "error": "Arranging windows needs Line running on the user's Windows PC."})
+        return _j({"status": "failed", "error": "Arranging windows needs Jarvis running on the user's Windows PC."})
     return _j(await asyncio.to_thread(windows_layout.tile_existing, app, count))
 
 
@@ -508,5 +508,5 @@ async def open_app(name: str) -> str:
     import asyncio
     from . import app_launch
     if not app_launch.available():
-        return _j({"status": "failed", "error": "Opening apps needs Line running on the user's Windows PC."})
+        return _j({"status": "failed", "error": "Opening apps needs Jarvis running on the user's Windows PC."})
     return _j(await asyncio.to_thread(app_launch.open_app, name))

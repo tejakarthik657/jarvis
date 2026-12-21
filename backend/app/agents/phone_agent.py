@@ -24,9 +24,9 @@ SELF_PACKAGE = "ai.equal.companion"          # this very app: the phone agent mu
 
 
 def app_name(package: str) -> str:
-    """A name a person recognises: 'Line', 'PhonePe', never 'ai.equal.companion' or 'com.phonepe.app'."""
+    """A name a person recognises: 'Jarvis', 'PhonePe', never 'ai.equal.companion' or 'com.phonepe.app'."""
     if package == SELF_PACKAGE:
-        return "Line"
+        return "Jarvis"
     for name, pkg in KNOWN_APPS.items():
         if pkg == package:
             return {"gpay": "Google Pay", "phonepe": "PhonePe", "play store": "Play Store"}.get(name, name.title())
@@ -83,7 +83,7 @@ async def run(ctx: WorkerContext) -> dict:
     left_self = False
     st = phone.status()
     if not st["online"]:
-        raise WorkerError("Your phone isn't connected. Open Line on the phone and turn on Phone hands "
+        raise WorkerError("Your phone isn't connected. Open Jarvis on the phone and turn on Phone hands "
                           "(Settings → Accessibility → Line).")
     ctx.op("Connected to your phone")
     final = None

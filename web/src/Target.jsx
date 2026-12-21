@@ -26,7 +26,7 @@ export default function Target() {
     </button>
   );
   return (
-    <div className="target" role="radiogroup" aria-label="Where should Line act">
+    <div className="target" role="radiogroup" aria-label="Where should Jarvis act">
       <span className="target-label">Act on</span>
       <Option id="desktop" label="PC" />
       <Option id="phone" label="Phone" />

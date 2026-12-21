@@ -1,6 +1,6 @@
-# Line installer for Windows 10/11. One step:  powershell -ExecutionPolicy Bypass -File install.ps1
+# Jarvis installer for Windows 10/11. One step:  powershell -ExecutionPolicy Bypass -File install.ps1
 # It makes the Python environments, installs the packages, creates .env, builds the web app (if Node is installed),
-# puts a "Line" shortcut on the Desktop and starts Line. Safe to run again.
+# puts a "Jarvis" shortcut on the Desktop and starts Jarvis. Safe to run again.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
@@ -26,28 +26,28 @@ if (-not (Test-Path 'backend\.venv\Scripts\python.exe')) { & $pyExe @pyArgs -m v
 & backend\.venv\Scripts\python.exe -m pip install --quiet --upgrade pip
 & backend\.venv\Scripts\python.exe -m pip install --quiet -r backend\requirements.txt
 
-Step 'Desktop app environment (the Line bar and the round orb)'
+Step 'Desktop app environment (the Jarvis bar and the round orb)'
 if (-not (Test-Path 'desktop\.venv\Scripts\python.exe')) { & $pyExe @pyArgs -m venv desktop\.venv }
 & desktop\.venv\Scripts\python.exe -m pip install --quiet --upgrade pip
 & desktop\.venv\Scripts\python.exe -m pip install --quiet -r desktop\requirements.txt
 
 Step 'Settings file'
-if (-not (Test-Path '.env')) { Copy-Item '.env.example' '.env'; Write-Host 'Created .env. You will paste your keys inside the app (You > API keys); nothing to edit by hand.' }
+if (-not (Test-Path '.env')) { Copy-Item '.env.example' '.env'; Write-Host 'Created .env. You can paste your Groq key inside the app (You > API keys) or in .env.' }
 else { Write-Host '.env already exists, left as it is.' }
 
 Step 'Web app'
 if (Test-Path 'web\dist\index.html') { Write-Host 'Already built.' }
 elseif (Get-Command npm -ErrorAction SilentlyContinue) { Push-Location web; npm install --no-audit --no-fund --silent; npm run build --silent; Pop-Location }
-else { Write-Host 'Node.js is not installed, so the full web app was skipped. The Line bar and every voice command still work. Install Node 20+ and run this again to add it.' }
+else { Write-Host 'Node.js is not installed, so the full web app was skipped. The Jarvis bar and every voice command still work. Install Node 20+ and run this again to add it.' }
 
 Step 'Desktop shortcut'
 & powershell -ExecutionPolicy Bypass -File desktop\install_shortcuts.ps1
 
-Step 'Starting Line'
+Step 'Starting Jarvis'
 Start-Process -FilePath 'desktop\.venv\Scripts\pythonw.exe' -ArgumentList ('"' + (Join-Path $root 'desktop\launch_line.pyw') + '"') -WorkingDirectory $root
-Write-Host 'Waiting for Line to start...'
+Write-Host 'Waiting for Jarvis to start...'
 for ($i = 0; $i -lt 30; $i++) { try { Invoke-WebRequest http://127.0.0.1:8080/health -UseBasicParsing -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep 1 } }
 Start-Process 'http://localhost:8080/app2/#you'     # You > API keys: where you paste your keys (all optional)
-Write-Host "`nLine is starting. Look for the bar at the top right of your screen, then say or type:" -ForegroundColor Green
-Write-Host '    Hey Line, open YouTube, GitHub and Maps, and open the calculator' -ForegroundColor Green
-Write-Host 'Next time, double-click "Line" on your Desktop.'
+Write-Host "`nJarvis is starting. Look for the bar at the top right of your screen, then say or type:" -ForegroundColor Green
+Write-Host '    Hey Jarvis, open YouTube, GitHub and Maps, and open the calculator' -ForegroundColor Green
+Write-Host 'Next time, double-click "Jarvis" on your Desktop.'

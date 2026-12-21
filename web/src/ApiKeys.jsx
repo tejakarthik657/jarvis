@@ -9,7 +9,7 @@ const post = (path, body, method = "PUT") => api(path, { method, body: body ? JS
 // kept on this computer only, and used straight away: no restart, no file to edit.
 export default function ApiKeys() {
   const [data, setData] = useState(null);
-  const [pick, setPick] = useState("openai");
+  const [pick, setPick] = useState("groq");
   const [vals, setVals] = useState({});
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ export default function ApiKeys() {
     setBusy(true); setMsg({ text: "Checking…" });
     try {
       const r = await post("/api/v1/keys/custom", body);
-      if (r.ok && preset) { apply(r); setVals({}); setMsg({ text: "✓ " + r.message + " Line now uses " + body.smart_model + " (quick: " + body.fast_model + ")." }); }
+      if (r.ok && preset) { apply(r); setVals({}); setMsg({ text: "✓ " + r.message + " Jarvis now uses " + body.smart_model + " (quick: " + body.fast_model + ")." }); }
       else if (r.ok) { apply(r); setPick("custom:" + custom.label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24)); setCustom({ label: "", kind: "llm", key: "", base_url: "", smart_model: "", fast_model: "" }); setMsg({ text: "✓ " + r.message + " Added to your list." }); }
       else setMsg({ bad: true, text: r.message });
     } catch (e) { setMsg({ bad: true, text: String(e.message || e) }); }
@@ -78,7 +78,7 @@ export default function ApiKeys() {
 
   return (
     <Card title="API keys" aside={<small className="muted">Saved on this computer only</small>}>
-      <p className="muted keynote">Choose what you want to connect, paste the key and press Save &amp; test. Line checks it, then uses it straight away. Everything is optional: app and window commands work with no keys.</p>
+      <p className="muted keynote">Choose what you want to connect, paste the key and press Save &amp; test. Jarvis checks it, then uses it straight away. Everything is optional: app and window commands work with no keys.</p>
       <div className="keyform">
         <label className="keylabel">Type
           <select value={pick} onChange={(e) => { setPick(e.target.value); setMsg(null); setVals({}); }}>
@@ -126,7 +126,7 @@ export default function ApiKeys() {
           <div className="keycustom">
             <div><strong>{customPick.label}</strong> <span className={"keypill" + ((health["custom:" + customPick.id] || "").startsWith("bad") ? " bad" : health["custom:" + customPick.id] === "ok" ? " on" : "")}>
               {customPick.kind === "llm" ? (health["custom:" + customPick.id] === "ok" ? "✓ works" : (health["custom:" + customPick.id] || "").startsWith("bad") ? "✗ rejected" : "● set") : "● saved"} {customPick.shown}</span></div>
-            {customPick.kind === "llm" && <small className="muted">Model server {customPick.base_url} · model {customPick.smart_model}. Line uses it as its language model.</small>}
+            {customPick.kind === "llm" && <small className="muted">Model server {customPick.base_url} · model {customPick.smart_model}. Jarvis uses it as its language model.</small>}
             {customPick.kind !== "llm" && <small className="muted">Stored under this name; a tool uses it when it asks for it.</small>}
             <div className="actions"><button className="chip" onClick={() => remove("/api/v1/keys/custom/" + customPick.id)}>Remove</button></div>
           </div>)}

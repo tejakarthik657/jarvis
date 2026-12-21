@@ -19,12 +19,12 @@ _SITES_OPEN = re.compile(r"\bopen\s+(.+?)\s+(?:side by side|next to each other|i
 _WHICH = re.compile(rf"\b(?:in|on|using|with)\s+({_BROWSERS})\b|\b({_BROWSERS})\b", re.I)
 _WITH_SITES = re.compile(r"\b(?:with|showing|for|of)\s+(.+)$", re.I)
 
-GITHUB = "https://github.com/PHANTOMTONYT/line"      # "open GitHub" / "open the GitHub link" opens the Line repo
+GITHUB = "https://github.com/tejakarthik657/jarvis"      # "open GitHub" / "open the GitHub link" opens the Jarvis repo
 KNOWN = {
     "youtube": "https://www.youtube.com/", "gmail": "https://mail.google.com/", "mail": "https://mail.google.com/",
     "maps": "https://maps.google.com/", "google maps": "https://maps.google.com/", "spotify": "https://open.spotify.com/",
     "whatsapp": "https://web.whatsapp.com/", "instagram": "https://www.instagram.com/", "netflix": "https://www.netflix.com/",
-    "linkedin": "https://www.linkedin.com/", "github": GITHUB, "github link": GITHUB, "github repo": GITHUB, "line github": GITHUB, "my github": GITHUB, "github page": GITHUB, "x": "https://x.com/", "twitter": "https://x.com/",
+    "linkedin": "https://www.linkedin.com/", "github": GITHUB, "github link": GITHUB, "github repo": GITHUB, "jarvis github": GITHUB, "my github": GITHUB, "github page": GITHUB, "x": "https://x.com/", "twitter": "https://x.com/",
     "google": "https://www.google.com/", "chatgpt": "https://chatgpt.com/", "claude": "https://claude.ai/",
     "calendar": "https://calendar.google.com/", "drive": "https://drive.google.com/", "news": "https://news.google.com/",
     "groww": "https://groww.in/", "amazon": "https://www.amazon.in/", "flipkart": "https://www.flipkart.com/",

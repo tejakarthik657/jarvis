@@ -17,7 +17,7 @@ def test_editing_replaces_the_fact_and_clearing_retires_it():
     profile.save({"city": "Hyderabad"})
     profile.save({"city": "Bengaluru"})
     live = [r["content"] for r in db.query("SELECT content FROM memories WHERE fact_key = 'profile:city' AND invalid_at IS NULL")]
-    assert live == ["The user lives in Bengaluru (they told Line this themselves)."]
+    assert live == ["The user lives in Bengaluru (they told Jarvis this themselves)."]
     profile.save({"city": ""})
     assert db.query("SELECT id FROM memories WHERE fact_key = 'profile:city' AND invalid_at IS NULL") == []
     assert profile.get()["city"] == ""

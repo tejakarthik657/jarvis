@@ -38,7 +38,7 @@ function Form({ initial, fields, submitLabel, onSaved, extra }) {
     setState("Saving…");
     try {
       await saveProfile(Object.fromEntries(fields.map((f) => [f.key, form[f.key] || ""])));
-      setState("Saved. Line knows this now.");
+      setState("Saved. Jarvis knows this now.");
       onSaved?.();
     } catch (err) { setState("Couldn’t save: " + err.message); }
   };
@@ -69,7 +69,7 @@ export function ProfileRow({ onOpen }) {
   return (
     <button type="button" className="profilerow" onClick={onOpen || (() => window.dispatchEvent(new Event("line:open-profile")))} aria-label="Your profile">
       <span className="avatar" aria-hidden="true">{name ? name[0].toUpperCase() : "·"}</span>
-      <span className="profilename">{name || "Set up your profile"}<small>{name ? "Your profile" : "So Line knows you"}</small></span>
+      <span className="profilename">{name || "Set up your profile"}<small>{name ? "Your profile" : "So Jarvis knows you"}</small></span>
     </button>
   );
 }
@@ -81,7 +81,7 @@ export function ProfileSheet({ open, onClose }) {
     <div className="modal-scrim" onClick={onClose}>
       <section className="sheet" role="dialog" aria-modal="true" aria-label="Your profile" onClick={(e) => e.stopPropagation()}>
         <div className="sheethead"><h3>Your profile</h3><button type="button" className="iconbtn" onClick={onClose} aria-label="Close">×</button></div>
-        <p className="muted provnote">Line reads this on every request and keeps it in memory, so it knows who you are. Change it any time.</p>
+        <p className="muted provnote">Jarvis reads this on every request and keeps it in memory, so it knows who you are. Change it any time.</p>
         <Form initial={profile} fields={FIELDS} submitLabel="Save" onSaved={() => setTimeout(onClose, 700)} />
       </section>
     </div>
@@ -94,11 +94,11 @@ export function Welcome() {
   const [skipped, setSkipped] = useState(() => store(SKIP_KEY) === "1");
   if (!profile || skipped || (profile.name || "").trim()) return null;
   const done = () => { store(SKIP_KEY, "1"); setSkipped(true); };
-  const fields = [FIELDS[0], FIELDS[1], { key: "about", label: "What will you mostly use Line for?", placeholder: "Mail, news, reminders, my phone", long: true }];
+  const fields = [FIELDS[0], FIELDS[1], { key: "about", label: "What will you mostly use Jarvis for?", placeholder: "Mail, news, reminders, my phone", long: true }];
   return (
     <div className="modal-scrim">
-      <section className="sheet" role="dialog" aria-modal="true" aria-label="Welcome to Line">
-        <h3>Welcome to Line</h3>
+      <section className="sheet" role="dialog" aria-modal="true" aria-label="Welcome to Jarvis">
+        <h3>Welcome to Jarvis</h3>
         <p className="muted provnote">Two or three quick things so it can talk to you properly. Nothing private is needed, and you can change it later in your profile.</p>
         <Form initial={profile} fields={fields} submitLabel="Continue" onSaved={() => setTimeout(done, 500)}
           extra={<button type="button" className="chip" onClick={done}>Skip for now</button>} />

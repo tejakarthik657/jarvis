@@ -7,9 +7,9 @@ from app.textutil import strip_address
 
 
 def test_strip_address():
-    assert strip_address("Hey Friday, play MrBeast's latest video") == "play MrBeast's latest video"
-    assert strip_address("okay line what's up") == "what's up"
-    assert strip_address("Hey Friday") == "Hey Friday"
+    assert strip_address("Hey Jarvis, play MrBeast's latest video") == "play MrBeast's latest video"
+    assert strip_address("okay jarvis what's up") == "what's up"
+    assert strip_address("Hey Jarvis") == "Hey Jarvis"
     assert strip_address("my friday plans") == "my friday plans"
 
 
@@ -65,7 +65,7 @@ def test_newest_count_reads_last_n_mails():
 
 def test_phone_apps_get_human_names():
     from app.agents.phone_agent import app_name
-    assert app_name("ai.equal.companion") == "Line" and app_name("com.phonepe.app") == "PhonePe"
+    assert app_name("ai.equal.companion") == "Jarvis" and app_name("com.phonepe.app") == "PhonePe"
     assert app_name("com.google.android.youtube") == "Youtube"
     assert "." not in app_name("com.some.unknownthing")
 

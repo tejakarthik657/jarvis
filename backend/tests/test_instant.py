@@ -8,7 +8,7 @@ def label(t):
 
 def test_instant_commands_match_whole_sentences():
     assert label("scroll down") == "Scrolling down"
-    assert label("Hey Line, scroll down a bit.") == "Scrolling a little"
+    assert label("Hey Jarvis, scroll down a bit.") == "Scrolling a little"
     assert label("please go back") == "Going back"
     assert label("next tab") == "Next tab"
     assert label("zoom in") == "Zooming in"
@@ -32,7 +32,7 @@ def test_more_repeats_only_after_a_recent_command():
 def test_screen_requests_are_told_apart_from_launching_things():
     on = instant.screen_request
     assert on("click this video")
-    assert on("Hey Line, open Fireship channel.")
+    assert on("Hey Jarvis, open Fireship channel.")
     assert on("open the rust in 100 seconds video")
     assert on("play the second one")
     assert on("click on subscribe")

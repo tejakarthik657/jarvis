@@ -71,6 +71,6 @@ export default function Thread({ mood, levelRef }) {
     return () => cancelAnimationFrame(raf);
   }, [mood, levelRef, ring]);
   return ring
-    ? <canvas ref={ref} width={600} height={600} className="thread ring" aria-label="Line" key="ring" />
-    : <canvas ref={ref} width={900} height={220} className="thread" aria-label="Line" key="line" />;
+    ? <canvas ref={ref} width={600} height={600} className="thread ring" aria-label="Jarvis" key="ring" />
+    : <canvas ref={ref} width={900} height={220} className="thread" aria-label="Jarvis" key="line" />;
 }

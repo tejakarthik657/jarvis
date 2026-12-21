@@ -20,7 +20,7 @@ if sys.platform == "win32":
     _u = ctypes.WinDLL("user32", use_last_error=True)
     _dwm = ctypes.WinDLL("dwmapi")
 
-_SKIP_TITLES = {"line", "program manager", "windows input experience", "task switching", "start", "search",
+_SKIP_TITLES = {"jarvis", "line", "program manager", "windows input experience", "task switching", "start", "search",
                 "notification center", "action center", "system tray overflow window."}
 
 # vk codes used here
@@ -58,7 +58,7 @@ def _norm(text: str) -> str:
     t = (text or "").lower().strip()
     t = re.sub(r"[.!?,]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
-    t = re.sub(r"^(?:(?:hey|hi|ok|okay|hay|a) ?)?line\b ?", "", t)
+    t = re.sub(r"^(?:(?:hey|hi|ok|okay|hay|a) ?)?(?:jarvis|jarvise)\b ?", "", t)
     t = re.sub(r"^" + _FILL, "", t)
     t = re.sub(r" (?:please|now|for me)$", "", t)
     # how the recognizer writes a short "pause it" over a playing video (18 Dec: "Ozit", "Ozzit")

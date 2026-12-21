@@ -119,7 +119,7 @@ class Settings:
     # ---- Email (SMTP send + IMAP read; Gmail + App Password by default) -------
     email_address = _env("EMAIL_ADDRESS")
     email_password = _env("EMAIL_APP_PASSWORD")
-    email_from_name = _env("EMAIL_FROM_NAME", "Line")
+    email_from_name = _env("EMAIL_FROM_NAME", "Jarvis")
     smtp_host = _env("SMTP_HOST", "smtp.gmail.com")
     smtp_port = _int("SMTP_PORT", 465)
     imap_host = _env("IMAP_HOST", "imap.gmail.com")

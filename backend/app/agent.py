@@ -1,4 +1,4 @@
-"""The agent: one tool-calling loop over Line's MCP tools, run by a deterministic harness.
+"""The agent: one tool-calling loop over Jarvis's MCP tools, run by a deterministic harness.
 
 The model decides WHAT to do (which tools, with which arguments). The harness decides everything about HOW it runs,
 in plain code, so behaviour is bounded and repeatable:
@@ -46,7 +46,7 @@ MAX_CORRECTIONS = 2
 RETRY_BACKOFF = (0.4, 0.8)
 RESULT_CHARS = 3500
 
-SYSTEM = """You are Line, a personal assistant. Match the user's English, Telugu, Hindi or mix and respond briefly.
+SYSTEM = """You are Jarvis, a personal assistant. Match the user's English, Telugu, Hindi or mix and respond briefly.
 Use the current device for device actions. From the PC, use the phone only when the latest user request explicitly
 targets it. Apply that choice only to the requested action. A phone app name or an earlier turn doesn't select it.
 
@@ -57,7 +57,7 @@ How to work:
   world -> search_web. What is coming up -> whats_due or my_calendar.
 - The user's words come from speech recognition and short words get misheard. "my last 5 minutes/meals/males" next to
   an email-style request means "mails": use read_inbox(latest=5). Mail questions go to read_inbox, not the news.
-- Anything LATER or on a clock -> add_reminder (just tell the user) or schedule_task (Line does it then). The time
+- Anything LATER or on a clock -> add_reminder (just tell the user) or schedule_task (Jarvis does it then). The time
   is IST; convert "in 2 hours" to in_minutes. Confirm back the exact time you set.
 - NOT EVERY SENTENCE IS A REQUEST. Speech can be people talking nearby, a video, or the user thinking aloud. A statement,
   an opinion, a story, or a script ("welcome back to the channel", "it's used from Tabler", "I think the phone should open

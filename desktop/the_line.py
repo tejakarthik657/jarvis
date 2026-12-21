@@ -36,7 +36,7 @@ def _shape(win: "webview.Window", sections: list[tuple[int, int]]) -> None:
         import ctypes
         from ctypes import wintypes
         user32, gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
-        hwnd = int(win.native.Handle.ToInt64()) if hasattr(win.native, "Handle") else user32.FindWindowW(None, "Line")
+        hwnd = int(win.native.Handle.ToInt64()) if hasattr(win.native, "Handle") else user32.FindWindowW(None, "Jarvis")
         rect = wintypes.RECT()
         user32.GetWindowRect(hwnd, ctypes.byref(rect))
         s = (rect.right - rect.left) / W            # DPI scale (physical px per CSS px)
@@ -66,7 +66,7 @@ def _keep_on_top(win: "webview.Window") -> None:
         try:
             hwnd = int(win.native.Handle.ToInt64())
         except Exception:                                   # not on the UI thread, or another GUI backend
-            hwnd = user32.FindWindowW(None, "Line")
+            hwnd = user32.FindWindowW(None, "Jarvis")
         if hwnd and user32.IsWindowVisible(hwnd) and not (user32.GetWindowLongW(hwnd, -20) & 0x8):     # WS_EX_TOPMOST
             user32.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)    # HWND_TOPMOST, NOSIZE|NOMOVE|NOACTIVATE
     except Exception:
@@ -255,7 +255,7 @@ def main() -> None:
     except Exception:
         pass
     url = f"{BACKEND}/overlay?v={int(time.time())}" + (f"&token={TOKEN}" if TOKEN else "")      # fresh each start: no stale bar
-    win = webview.create_window("Line", url, width=W, height=H_COLLAPSED,
+    win = webview.create_window("Jarvis", url, width=W, height=H_COLLAPSED,
                                 x=max(0, api.screen_w - W - RIGHT_GAP), y=TOP_GAP, frameless=True,   # top-right corner
                                 on_top=True, transparent=False, background_color="#FFFFFF",   # shape = SetWindowRgn, never a black backdrop
                                 easy_drag=False, resizable=False, shadow=False, focus=True, min_size=(W, H_COLLAPSED))

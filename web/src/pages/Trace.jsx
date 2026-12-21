@@ -17,7 +17,7 @@ function rows(tr) {
     const d = e.data || {}, a = agents.get(e.agent_id), task = tasks.get(e.task_id);
     const push = (kind, cat, title, detail = "", extra = {}) => out.push({ key: e.seq, ts: e.ts, kind, cat, title, detail, ...extra });
     switch (e.type) {
-      case "session.turn": push(d.role === "user" ? "You" : "Line", "voice", d.text, d.surface ? `via ${d.surface}` : "", { device: d.device }); break;
+      case "session.turn": push(d.role === "user" ? "You" : "Jarvis", "voice", d.text, d.surface ? `via ${d.surface}` : "", { device: d.device }); break;
       case "mcp.call": {
         const key = d.call_id || d.tool;
         calls.set(key, [...(calls.get(key) || []), out.length]);
@@ -84,7 +84,7 @@ function rows(tr) {
 // one of your "Rules for me", which the agent reads on every request, so the next decision follows it.
 function Flag({ request, decision }) {
   const [open, setOpen] = useState(false), [text, setText] = useState(""), [done, setDone] = useState(false);
-  if (done) return <small className="d" style={{ color: "#2b7a4b" }}>Saved as a rule. Line will follow it next time.</small>;
+  if (done) return <small className="d" style={{ color: "#2b7a4b" }}>Saved as a rule. Jarvis will follow it next time.</small>;
   if (!open) return <button className="chip" style={{ marginLeft: 8, fontSize: 12, padding: "2px 10px" }} onClick={() => setOpen(true)}>Flag · correct this</button>;
   const save = async (e) => {
     e.preventDefault(); if (!text.trim()) return;

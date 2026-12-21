@@ -28,7 +28,7 @@ from .agents.research_agent import search as web_search
 from .events import bus
 from .supervisor import Plan, PlanStep, supervisor
 
-INSTRUCTIONS = ("Line: a voice-first personal agent for an Indian user with a phone and a laptop. Use these tools "
+INSTRUCTIONS = ("Jarvis: a voice-first personal agent for an Indian user with a phone and a laptop. Use these tools "
                 "to act on either device, browse visibly or in the background, recall personal memory, and run or "
                 "queue multi-agent tasks.")
 mcp = FastMCP("line", instructions=INSTRUCTIONS)

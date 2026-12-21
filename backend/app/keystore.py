@@ -26,7 +26,7 @@ FIELDS = [
     {"name": "OPENAI_FAST_MODEL", "attr": "openai_fast_model", "label": "OpenAI model for quick tasks", "secret": False,
      "group": "Brain", "enables": "Optional. A smaller, cheaper model (for example gpt-4o-mini).", "get": ""},
     {"name": "SARVAM_API_KEY", "attr": "sarvam_api_key", "label": "Sarvam API key", "secret": True, "check": "sarvam",
-     "group": "Voice", "enables": "Talking to Line: speech to text and text to speech in Telugu, Hindi and English (\"Hey Line\").",
+     "group": "Voice", "enables": "Talking to Jarvis: speech to text and text to speech in Telugu, Hindi and English (\"Hey Jarvis\").",
      "get": "https://dashboard.sarvam.ai"},
     {"name": "TAVILY_API_KEY", "attr": "tavily_api_key", "label": "Tavily API key", "secret": True, "check": "tavily",
      "group": "Web", "enables": "Web and news search with sources.", "get": "https://app.tavily.com"},
@@ -42,6 +42,10 @@ ENV0 = {f["name"]: getattr(settings, f["attr"], "") or "" for f in FIELDS}     #
 
 
 PROVIDERS = [   # what the Keys card offers in its dropdown, besides "Add your own type"
+    {"id": "groq", "label": "Groq (fast free-tier models: Llama, Qwen…)", "fields": [], "preset": {
+        "label": "Groq", "base_url": "https://api.groq.com/openai/v1", "get": "https://console.groq.com/keys",
+        "smart": ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "openai/gpt-oss-120b"],
+        "fast": ["llama-3.1-8b-instant", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"]}},
     {"id": "openrouter", "label": "OpenRouter (any model: Claude, GPT, Gemini…)", "fields": [], "preset": {
         "label": "OpenRouter", "base_url": "https://openrouter.ai/api/v1", "get": "https://openrouter.ai/settings/keys",
         "smart": ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5", "deepseek/deepseek-v4.1-flash", "anthropic/claude-sonnet-5.5", "google/gemini-4-hydrogen"],

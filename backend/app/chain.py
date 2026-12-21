@@ -1,6 +1,6 @@
 """Chained spoken commands, handled by rules with no model (a second or two for the whole sentence):
 
-    "Hey Line, open YouTube, GitHub and Maps, open the calculator and search 30 plus 44, and open Zomato on my phone"
+    "Hey Jarvis, open YouTube, GitHub and Maps, open the calculator and search 30 plus 44, and open Zomato on my phone"
 
 The sentence is split into clauses at "and / then / next / ," that is followed by a verb. Clauses run on three tracks at
 once: websites (tiled in one grid), PC apps (one after another, so the calculator is open before it is typed into) and
@@ -19,7 +19,7 @@ log = logging.getLogger("line.chain")
 
 # "a line." too: the speech recognizer often writes a spoken "Hey Line" that way (18 Dec test). Only with the stop or
 # comma straight after it, so "a line of code" is not a wake phrase.
-WAKE = re.compile(r"^\s*(?:(?:hey|hi|hello|ok|okay|yo|hai|hay)[\s,.!]*(?:line|lion|lyne|lines|lain|friday)\b|a\s+line\s*[.,!]|line\s*,)[,.!:\s]*", re.I)
+WAKE = re.compile(r"^\s*(?:(?:hey|hi|hello|ok|okay|yo|hai|hay)[\s,.!]*(?:jarvis|jarvise|jarvys|javis|jarves)\b|jarvis\s*,)[,.!:\s]*", re.I)
 _VERB = r"(?:open|launch|start|play|search|look up|look for|go to|take me to|show me|bring up|find|google)"
 _PHONE_LEAD = r"(?:(?:on|in)\s+(?:my\s+|the\s+)?(?:phone|mobile)[,\s]+)?"
 _SPLIT = re.compile(r"\s*(?:[,;]\s*(?:and\s+then\s+|and\s+|then\s+|next\s+)?|\b(?:and then|and also|and next|and after that|after that|"
@@ -37,7 +37,7 @@ _MOVE = re.compile(r"^(?:please\s+)?(?:move|put|place|snap|shift|send|drag|keep)
 PREFER_APP = {"whatsapp", "spotify", "chatgpt", "claude", "netflix"}      # the desktop app wins when it is installed
 
 
-_NICE = {"youtube": "YouTube", "github": "GitHub", "github link": "GitHub", "github repo": "GitHub", "line github": "GitHub", "chatgpt": "ChatGPT", "linkedin": "LinkedIn", "whatsapp": "WhatsApp",
+_NICE = {"youtube": "YouTube", "github": "GitHub", "github link": "GitHub", "github repo": "GitHub", "jarvis github": "GitHub", "chatgpt": "ChatGPT", "linkedin": "LinkedIn", "whatsapp": "WhatsApp",
          "gmail": "Gmail", "maps": "Maps", "x": "X", "vs code": "VS Code", "premiere pro": "Premiere Pro", "premiere": "Premiere Pro",
          "capcut": "CapCut"}
 

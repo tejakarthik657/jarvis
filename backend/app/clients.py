@@ -44,7 +44,7 @@ def label(request: Request) -> str:
     ua = request.headers.get("user-agent", "")
     surface = request.headers.get("x-equal-surface", "")
     if surface == "line":
-        return "PC bar (Line bar)"
+        return "PC bar (Jarvis bar)"
     if "; wv)" in ua and "Android" in ua:
         model = re.search(r"Android [\d.]+; ([^;)]+)", ua)
         return "Android app" + (f" ({model.group(1).strip()})" if model else "")

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_hands_description">Lets your own Line assistant read the screen and operate apps when you ask it to (for example, play a song on YouTube). Anything that sends, pays or deletes always asks you first. Nothing is shared with anyone else.</string>
+    <string name="phone_hands_description">Lets your own Jarvis assistant read the screen and operate apps when you ask it to (for example, play a song on YouTube). Anything that sends, pays or deletes always asks you first. Nothing is shared with anyone else.</string>
 </resources>

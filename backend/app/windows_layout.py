@@ -309,7 +309,7 @@ def find_by_title(name: str, timeout: float = 0.0, exclude: tuple = ()) -> int:
     end = time.monotonic() + timeout
     while True:
         for hwnd, title in visible_windows():
-            if hwnd not in exclude and key in title.lower() and title.strip().lower() not in ("line", "the line", "program manager"):
+            if hwnd not in exclude and key in title.lower() and title.strip().lower() not in ("jarvis", "line", "the line", "program manager"):
                 return hwnd
         if time.monotonic() >= end:
             return 0

@@ -69,7 +69,7 @@ def configured() -> bool:
 
 
 # Words this assistant hears all day. STT confuses short ones ("mails" heard as "minutes"), so they always go in as hints.
-ASSISTANT_TERMS = ["mails", "emails", "my last 5 mails", "inbox", "Gmail", "Hey Line", "Line", "YouTube", "GitHub", "Maps", "Calculator", "Groww",
+ASSISTANT_TERMS = ["mails", "emails", "my last 5 mails", "inbox", "Gmail", "Hey Jarvis", "Jarvis", "YouTube", "GitHub", "Maps", "Calculator", "Groww",
                    "Zomato", "WhatsApp", "calendar", "reminder", "latest video", "world news", "summarize"]
 
 

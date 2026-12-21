@@ -50,11 +50,11 @@ function ModeSwitch({ onMode }) {
   return (
     <div>
     <button className="mode" role="switch" aria-checked={s.visible} aria-pressed={s.visible} disabled={s.busy || locked} onClick={flip}
-      title={locked ? "Finish the current call or recording first" : "Choose where you talk to Line"}>
+      title={locked ? "Finish the current call or recording first" : "Choose where you talk to Jarvis"}>
       <span className="web">Web app</span>
-      <span className="line">Line bar</span>
+      <span className="line">Jarvis bar</span>
     </button>
-    <div className="line-style" role="radiogroup" aria-label="How Line looks on the desktop">
+    <div className="line-style" role="radiogroup" aria-label="How Jarvis looks on the desktop">
       {[["bar", "Bar"], ["round", "Round"]].map(([v, label]) => (
         <button key={v} role="radio" aria-checked={(s.style || "bar") === v} className={(s.style || "bar") === v ? "on" : ""}
           title={v === "round" ? "A small circle in the corner that opens into the bar" : "The notification bar in the corner"}
@@ -189,7 +189,7 @@ export default function Talk({ visible }) {
         ACTIVE_TASKS.has(task.status) ? "See progress in Activity" : "Done"));
     } catch (e) {
       setMood("idle");
-      setStatus("Line couldn’t finish the request — " + e.message);
+      setStatus("Jarvis couldn’t finish the request — " + e.message);
     } finally {
       if (id === reqId.current) {
         busy.current = false;
@@ -212,8 +212,8 @@ export default function Talk({ visible }) {
       if (j.text && !addressed(j.text, lastExchange.current)) {
         /* not meant for Line (a script you are recording, a room conversation): ignored, nothing is saved, and you are told why */
         trace("wake.ignored", { text: j.text.slice(0, 40), reason: "no wake phrase and no recent answer to follow up on" });
-        setStatus("Heard “" + j.text.slice(0, 30) + "” · say “Hey Friday” first");
-        setTimeout(() => { if (convoOn.current && !busy.current) setStatus("Listening for “Hey Friday”…"); }, 4000);
+        setStatus("Heard “" + j.text.slice(0, 30) + "” · say “Hey Jarvis” first");
+        setTimeout(() => { if (convoOn.current && !busy.current) setStatus("Listening for “Hey Jarvis”…"); }, 4000);
         setMood("listening");
         return;
       } else if (j.text && convoOn.current && !lineOwnsMic.current) await send(j.text, true, j.language_code);
@@ -221,7 +221,7 @@ export default function Talk({ visible }) {
       trace("stt.error", { message: e.message });
       setStatus("Couldn't hear that — " + e.message);
     }
-    if (convoOn.current && !busy.current) { setMood("listening"); setStatus("Listening for “Hey Friday”…"); }
+    if (convoOn.current && !busy.current) { setMood("listening"); setStatus("Listening for “Hey Jarvis”…"); }
   };
 
   const toggleRef = useRef(null);
@@ -255,7 +255,7 @@ export default function Talk({ visible }) {
           micStart.current = Date.now();
           setRec(() => stop);
           setMood("listening");
-          setStatus("Listening for “Hey Friday”…");
+          setStatus("Listening for “Hey Jarvis”…");
           return;
         } catch {
           if (!NATIVE) { setStatus("Microphone blocked"); return; }
@@ -300,7 +300,7 @@ export default function Talk({ visible }) {
   useEffect(() => {                                // the mic never stays open for talk that is not meant for Line
     const t = setInterval(() => {
       if (convoOn.current && !busy.current && Date.now() - Math.max(lastExchange.current, micStart.current) > 120000) {
-        setStatus("Mic off: nobody spoke to Line for 2 minutes");
+        setStatus("Mic off: nobody spoke to Jarvis for 2 minutes");
         toggleRef.current?.();
       }
     }, 10000);
@@ -330,7 +330,7 @@ export default function Talk({ visible }) {
         {shown.map((m, i) => (
           <Fragment key={m.id}>
             <div className={`msg ${m.role}`}>
-              <b>{m.role === "user" ? "You" : "Line"}</b>
+              <b>{m.role === "user" ? "You" : "Jarvis"}</b>
               <span>{m.content}</span>
             </div>
             {i === lastUser && !working && <Progress thinking={false} />}
@@ -351,7 +351,7 @@ export default function Talk({ visible }) {
         </section>
       ) : null}
       <form className={`composer ${rec ? "hidden" : ""}`} onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask Line anything…" aria-label="Message" />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask Jarvis anything…" aria-label="Message" />
         <button type="submit" className="go" aria-label="Send">→</button>
         <button type="button" className="mic" onClick={toggleMic} aria-label="Microphone"
           aria-pressed={Boolean(rec)} disabled={lineMode}>

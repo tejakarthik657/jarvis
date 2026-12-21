@@ -61,7 +61,7 @@ export default function Chats({ onChange }) {
           <button type="button" className="iconbtn" onClick={() => { load(); setOpen(true); }} aria-label="Chat history" aria-expanded={open}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16" /></svg>
           </button>
-          <div className="topbar-title">{clip(current?.title, 34) || "Line"}</div>
+          <div className="topbar-title">{clip(current?.title, 34) || "Jarvis"}</div>
           <button type="button" className="iconbtn" onClick={() => act("/api/v1/chats")} aria-label="New chat">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           </button>

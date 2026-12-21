@@ -31,7 +31,8 @@ FOLDERS = {"downloads": "Downloads", "documents": "Documents", "desktop": "Deskt
            "videos": "Videos", "music": "Music"}
 _OPEN = re.compile(r"^\s*(?:hey\s+(?:jarvis|jarvise)[,\s]+)?(?:please\s+|can you\s+|could you\s+)?(?:open|launch|start|run|bring up)\s+"
                    r"(?:up\s+)?(?:the\s+|my\s+|a\s+)?(.+?)(?:\s+(?:app|application|program|folder))?"
-                   r"(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(?:pc|laptop|computer|desktop|windows))?\s*(?:please)?[.!]?\s*$", re.I)
+                   r"(?:\s+(?:on|in)\s+(?:my\s+|the\s+)?(?:pc|laptop|computer|desktop|windows))?"
+                   r"(?:\s+(?:for me|please|now|right now))*[.!]?\s*$", re.I)
 _NOT_AN_APP = re.compile(r"\b(?:and|then|search|play|video|song|tab|browsers?|windows|side by side|website|site|link|"
                          r"phone|mobile|\.com|https?|youtube|gmail|maps)\b", re.I)
 

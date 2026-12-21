@@ -119,8 +119,34 @@ async def tool_specs() -> dict[str, dict]:
     return {**_specs, **mcp_hub.specs()}
 
 
-def openai_tools(specs: dict[str, dict]) -> list[dict]:
-    return [{"type": "function", "function": {"name": n, "description": s["description"], "parameters": s["schema"]}}
+def _compact_schema(schema: dict) -> dict:
+    """Strip verbose parameter descriptions/titles to fit free-tier TPM limits (e.g. Groq 8k TPM)."""
+    out = {}
+    for k, v in (schema or {}).items():
+        if k in ("title", "description", "examples"):
+            continue
+        if isinstance(v, dict):
+            out[k] = _compact_schema(v)
+        elif isinstance(v, list):
+            out[k] = [_compact_schema(x) if isinstance(x, dict) else x for x in v]
+        else:
+            out[k] = v
+    return out
+
+
+def _first_sentence(text: str, limit: int = 110) -> str:
+    s = " ".join((text or "").split())
+    m = re.match(r"^(.+?[.!?])(?:\s|$)", s)
+    head = m.group(1) if m else s
+    return head[:limit]
+
+
+def openai_tools(specs: dict[str, dict], *, compact: bool = False) -> list[dict]:
+    if not compact:
+        return [{"type": "function", "function": {"name": n, "description": s["description"], "parameters": s["schema"]}}
+                for n, s in specs.items()]
+    return [{"type": "function", "function": {"name": n, "description": _first_sentence(s["description"]),
+                                              "parameters": _compact_schema(s["schema"])}}
             for n, s in specs.items()]
 
 
@@ -283,7 +309,7 @@ NEWEST_ONLY = ("\nNEVER RE-OPEN WHAT IS OPEN: if Google Maps, YouTube or another
                "\nACT ONLY ON THE NEWEST MESSAGE. Earlier messages are context, only to understand words like 'it', 'that video' or "
                "'the first one'. Never repeat an action from an earlier turn (opening a site or app, playing a video, sending, typing) "
                "unless the newest message asks for it again. Something already open stays open: do not open it again. Your earlier "
-               "replies with no tool calls (\"Opened GitHub\", \"1540. It's on the calculator\") were done by Line's own fast code: "
+               "replies with no tool calls (\"Opened GitHub\", \"1540. It's on the calculator\") were done by Jarvis's own fast code: "
                "they really happened. Never say you did not do them, and never apologise for them. If the newest "
                "message is not a request (a fragment, a name, someone talking), answer in one short line and call no tools."
                "\nANYTHING ON THE USER'S SCREEN RIGHT NOW (scroll, click, 'open the first video', 'this page', type into an open window, "
@@ -328,10 +354,13 @@ async def run(text: str, *, device: str = "", session_id: str | None = None, tas
     if chosen == "phone":                              # the user chose the phone: nothing may open on the PC
         from . import mcp_hub
         specs = {name: spec for name, spec in specs.items() if name not in devices.PC_TOOLS and not mcp_hub.is_pc_tool(name)}
-    tools = openai_tools(specs)
+    is_compat = bool(p is not None and p.name == "compat")
+    if is_compat and not settings.groww_api_key:       # keep free-tier TPM payload small (Groq 8k TPM)
+        specs = {name: spec for name, spec in specs.items() if not name.startswith("groww_")}
+    tools = openai_tools(specs, compact=is_compat)
     if spoken:
         from .persona import ASK_POLICY, ROUTING_RULES, SPOKEN_STYLE, TOOL_RULES
-        system = SPOKEN_STYLE + "\n" + TOOL_RULES + "\n" + ROUTING_RULES + "\n" + ASK_POLICY
+        system = SPOKEN_STYLE + "\n" + TOOL_RULES + "\n" + ROUTING_RULES + ("\n" + ASK_POLICY if not is_compat else "")
     else:
         layers = context.build({"id": task_id or "", "instruction": text, "origin_device": device or None,
                                 "session_id": session_id or sessions.current_id()}, publish=False)

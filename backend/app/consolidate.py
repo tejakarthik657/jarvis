@@ -192,10 +192,9 @@ async def _summarise(convo: str) -> str:
 
 
 def act_after(device: str) -> str:
-    """The call is over and we know what the user committed to: start that work on the right device, in their
-    priority order, if they allow background work. Sends and payments still wait for approval."""
+    """Only start queued background work if the user explicitly enabled auto_background (default OFF)."""
     from . import devices, knowledge, router
-    if not (knowledge.user_model().get("preferences") or {}).get("auto_background", True):
+    if not (knowledge.user_model().get("preferences") or {}).get("auto_background", False):
         return ""
     target = device if device in ("phone", "desktop") else (devices.active() or "desktop")
     if not devices.is_online(target) and devices.status():

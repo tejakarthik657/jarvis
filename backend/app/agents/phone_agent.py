@@ -21,6 +21,7 @@ RISKY = re.compile(r"\b(send|pay|payment|transfer|call|delete|remove|buy|purchas
 SENSITIVE = re.compile(r"(password|otp|pin|cvv|card number|upi pin|passcode)", re.I)
 MAX_STEPS = 14
 SELF_PACKAGE = "ai.equal.companion"          # this very app: the phone agent must never tap inside it (it would approve its own approvals)
+SETTINGS_BLOCK = re.compile(r"\b(?:accessibility|phone hands|notification access|device admin|developer options|factory reset|uninstall)\b", re.I)
 
 
 def app_name(package: str) -> str:
@@ -79,12 +80,15 @@ def _render(snap: dict) -> str:
 
 async def run(ctx: WorkerContext) -> dict:
     goal = ctx.instruction
+    if SETTINGS_BLOCK.search(goal or ""):
+        raise WorkerError("For your phone's safety, Jarvis cannot change Accessibility, Phone hands, Notification access, "
+                          "device admin, developer options, uninstall apps, or reset settings. Please do that yourself.")
     notes: list[str] = []
     left_self = False
     st = phone.status()
     if not st["online"]:
         raise WorkerError("Your phone isn't connected. Open Jarvis on the phone and turn on Phone hands "
-                          "(Settings → Accessibility → Line).")
+                          "(Settings → Accessibility → Jarvis).")
     ctx.op("Connected to your phone")
     final = None
     sparse = 0                                          # consecutive screens with almost nothing to read: a popup is covering the app

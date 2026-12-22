@@ -376,10 +376,9 @@ def run_pending(device: str, limit: int = 6) -> str:
 
 
 def engage(device: str) -> str:
-    """While the user does something (e.g. opened YouTube), quietly start pending work for this device in the
-    background — only if the user model allows it."""
+    """Only start queued background work if the user explicitly enabled auto_background (default OFF)."""
     from . import knowledge
-    if not (knowledge.user_model().get("preferences") or {}).get("auto_background", True):
+    if not (knowledge.user_model().get("preferences") or {}).get("auto_background", False):
         return ""
     items = knowledge.prioritized(device)
     if not items:

@@ -193,18 +193,18 @@ async def _welcome_back(device_id: str) -> None:
         options += [{"id": x["id"], "label": f"Start with: {x['title'][:60]}", "detail": ", ".join(x["why"][:2])}
                     for x in ranked[:3]]
         options.append({"id": "later", "label": "Not now", "detail": "Keep them pending"})
-        title = (f"Welcome back — {len(ranked)} task(s) waiting for your {device_id}. Any priorities? "
-                 f"If you don't choose, I'll start in this order in {WAKE_DEFAULT_S} s.")
+        title = (f"{len(ranked)} pending task(s) waiting for your {device_id}. Run them now? "
+                 f"Nothing will run unless you approve.")
         try:
             decision = await approvals.request(task_id=anchor, agent_id=None, kind="clarification",
                                                action_type="device.welcome_back", risk="low", title=title,
                                                target=device_id, payload={"message": "\n".join(lines), "slot": "priority"},
                                                options=options, timeout=WAKE_DEFAULT_S)
             choice = decision.get("choice") if decision.get("approved") else "later"
-        except approvals.ApprovalRejected:      # no answer -> normal order
-            choice = "all"
-            bus.publish("pending.default_order", {"device": device_id, "after_s": WAKE_DEFAULT_S}, actor="router")
-        if choice == "later":
+        except approvals.ApprovalRejected:      # silence or expiry = NEVER auto-run on the user's device!
+            choice = "later"
+            bus.publish("pending.skipped_silence", {"device": device_id, "after_s": WAKE_DEFAULT_S}, actor="router")
+        if not choice or choice == "later":
             return
         if choice and choice != "all":            # user moved one task to the front
             first = next((x for x in ranked if x["id"] == choice), None)

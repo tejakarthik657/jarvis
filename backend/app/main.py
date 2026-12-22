@@ -1177,6 +1177,59 @@ async def keys_list(request: Request):
     return {"keys": keystore.listing(), "providers": keystore.PROVIDERS, "custom": keystore.custom_listing(), "llm": llm.active()}
 
 
+# ---- learned dynamic skills (isolated skills_venv + hot-reload) -----------------------------------
+class SkillToggle(BaseModel):
+    enabled: bool
+
+
+class SkillBuildIn(BaseModel):
+    goal: str = Field(min_length=3, max_length=600)
+
+
+@app.get(f"{API}/skills", dependencies=[Depends(auth)])
+def skills_list():
+    from . import recovery, skills_registry
+    return {"skills": skills_registry.list_skills(), "ollama_coder": recovery.ollama_available(),
+            "ollama_model": recovery.OLLAMA_CODER_MODEL}
+
+
+@app.post(f"{API}/skills/build", dependencies=[Depends(auth)])
+async def skills_build(body: SkillBuildIn):
+    from .agents import builder_agent
+    draft = await builder_agent.draft_skill(body.goal)
+    if not draft.get("ok"):
+        return draft
+    spec = draft["spec"]
+    return await builder_agent.propose_and_install(
+        spec.get("name", ""), spec.get("description", body.goal), spec.get("code", ""),
+        packages=spec.get("packages") or [], schema=spec.get("schema"),
+        test_args=spec.get("test_args") or {}, require_approval=True,
+    )
+
+
+@app.post(f"{API}/skills/{{name}}/toggle", dependencies=[Depends(auth)])
+def skills_toggle(name: str, body: SkillToggle):
+    from . import skills_registry
+    updated = skills_registry.set_enabled(name, body.enabled)
+    if not updated:
+        raise HTTPException(404, "Skill not found")
+    return {"ok": True, "skill": updated}
+
+
+@app.post(f"{API}/skills/{{name}}/test", dependencies=[Depends(auth)])
+def skills_test(name: str):
+    from . import skills_registry
+    return skills_registry.smoke_test(name)
+
+
+@app.delete(f"{API}/skills/{{name}}", dependencies=[Depends(auth)])
+def skills_delete(name: str):
+    from . import skills_registry
+    if not skills_registry.delete_skill(name):
+        raise HTTPException(404, "Skill not found")
+    return {"ok": True}
+
+
 @app.put(f"{API}/keys", dependencies=[Depends(auth)])
 async def keys_set(request: Request, body: KeyBody):
     keys_guard(request)

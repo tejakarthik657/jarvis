@@ -1,4 +1,5 @@
 import ApiKeys from "../ApiKeys.jsx";
+import Skills from "../Skills.jsx";
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Card, Empty, Page, ago, useApi } from "../ui.jsx";
@@ -108,6 +109,7 @@ export default function You() {
     <Page title="You" sub="What Jarvis knows, where it came from, and how to change it. Old versions are kept, never overwritten.">
       <Ask />
       <ApiKeys />
+      <Skills />
       <MemoryUpdates onDone={() => mem.reload()} />
       {native && (
         <Card title="This phone">

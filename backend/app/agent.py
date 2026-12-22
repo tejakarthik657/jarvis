@@ -115,8 +115,18 @@ async def tool_specs() -> dict[str, dict]:
             _specs[t.name] = {"description": (t.description or "")[:1000],
                               "schema": t.input_schema or {"type": "object", "properties": {}},
                               "readonly": bool(getattr(ann, "read_only_hint", False))}
-    from . import mcp_hub                         # outside MCP servers (PC control) join as soon as they are ready
-    return {**_specs, **mcp_hub.specs()}
+    from . import mcp_hub, skills_registry        # outside MCP servers (PC control) + hot-loaded learned skills
+    extra = {
+        "build_skill": {
+            "description": ("Create and register a new reusable Python skill when no existing tool can do the user's task "
+                            "(e.g. PDF/Excel/CSV conversion, QR generation, custom scripts). Drafts the code and asks the user "
+                            "for explicit Yes/No approval before installing any PyPI package into the isolated skills_venv."),
+            "schema": {"type": "object", "properties": {"goal": {"type": "string", "description": "What the new skill should accomplish."}},
+                       "required": ["goal"]},
+            "readonly": False,
+        }
+    }
+    return {**_specs, **mcp_hub.specs(), **skills_registry.specs(), **extra}
 
 
 def _compact_schema(schema: dict) -> dict:
@@ -171,16 +181,21 @@ _TOOL_GROUPS: tuple[tuple[re.Pattern, frozenset[str]], ...] = (
      frozenset({"pc_screenshot", "pc_move", "pc_clipboard", "pc_filesystem", "pc_powershell", "pc_process", "pc_registry", "pc_displayinventory", "pc_notification", "pc_multiedit", "pc_multiselect", "pc_scrape"})),
     (re.compile(r"\b(?:profile|who am i|about me|my name|city|prefer|rule|forget|update|activity|recap|history|approve|yes|no|device)\b", re.I),
      frozenset({"about_me", "update_about_me", "update_memory", "update_profile", "recent_activity", "session_recap", "answer_approval", "my_devices"})),
+    (re.compile(r"\b(?:skill|plugin|library|package|install|upgrade|convert|pdf|excel|xlsx|csv|qr|chart|plot|resize|watermark|compress|zip|unzip|merge|split|parse|scrape table|build tool)\b", re.I),
+     frozenset({"build_skill"})),
 )
 
 
 def _select_tools_for_request(text: str, specs: dict[str, dict]) -> dict[str, dict]:
-    """Select core + query-relevant tools so small-TPM providers (e.g. Groq 8k TPM) still have PC control without HTTP 413."""
+    """Select core + query-relevant tools + all learned skills so small-TPM providers (Groq 8k TPM) stay fast."""
     keep = set(_CORE_TOOLS)
     for pat, group in _TOOL_GROUPS:
         if pat.search(text or ""):
             keep.update(group)
-    # Cap at the tools that actually exist in specs
+    # Learned custom skills are always eligible (hot-reloaded)
+    for name in specs:
+        if name.startswith("skill_"):
+            keep.add(name)
     return {name: spec for name, spec in specs.items() if name in keep}
 
 
@@ -196,7 +211,24 @@ def classify(exc: BaseException) -> str:
 
 
 async def _invoke(name: str, args: dict) -> str:
-    from . import mcp_hub
+    from . import mcp_hub, skills_registry
+    if name == "build_skill":
+        from .agents import builder_agent
+        goal = str((args or {}).get("goal") or "").strip()
+        if not goal:
+            return json.dumps({"ok": False, "error": "Provide a clear goal describing what the new skill should do."})
+        draft = await builder_agent.draft_skill(goal)
+        if not draft.get("ok"):
+            return json.dumps(draft)
+        spec = draft["spec"]
+        res = await builder_agent.propose_and_install(
+            spec.get("name", ""), spec.get("description", goal), spec.get("code", ""),
+            packages=spec.get("packages") or [], schema=spec.get("schema"),
+            test_args=spec.get("test_args") or {}, require_approval=True,
+        )
+        return json.dumps(res, ensure_ascii=False, default=str)[:RESULT_CHARS]
+    if skills_registry.has(name):
+        return (await asyncio.to_thread(skills_registry.call, name, args))[:RESULT_CHARS]
     if mcp_hub.has(name):
         return (await mcp_hub.call(name, args))[:RESULT_CHARS]
     from .mcp_tools import mcp

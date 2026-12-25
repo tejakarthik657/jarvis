@@ -30,10 +30,23 @@ function Set-EnvVar([string]$Key, [string]$Value) {
     Write-Host "Updated $Key in .env" -ForegroundColor Green
 }
 
+function Get-Winget {
+    $cmd = Get-Command winget -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $fallback = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\winget.exe"
+    if (Test-Path $fallback) { return $fallback }
+    throw "winget was not found. Install Tailscale/cloudflared manually from their official site."
+}
+
 if ($Mode -eq "tailscale") {
-    if (-not (Get-Command tailscale -ErrorAction SilentlyContinue)) {
+    $tsCmd = Get-Command tailscale -ErrorAction SilentlyContinue
+    if (-not $tsCmd -and (Test-Path "C:\Program Files\Tailscale\tailscale.exe")) {
+        $env:Path += ";C:\Program Files\Tailscale"
+        $tsCmd = Get-Command tailscale -ErrorAction SilentlyContinue
+    }
+    if (-not $tsCmd) {
         Write-Host "Installing Tailscale via winget..." -ForegroundColor Cyan
-        winget install --id Tailscale.Tailscale --accept-package-agreements --accept-source-agreements
+        & (Get-Winget) install --id Tailscale.Tailscale --accept-package-agreements --accept-source-agreements
         Write-Host "Tailscale installed. Restart PowerShell or run this script again after signing in." -ForegroundColor Yellow
         exit 0
     }
